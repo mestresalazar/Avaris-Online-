@@ -1,0 +1,21 @@
+{
+    "name": "@kaetram/common",
+    "type": "module",
+    "types": "./types/index.d.ts",
+    "devDependencies": {
+        "@types/dotenv-parse-variables": "^2.0.1",
+        "bcryptjs": "^2.4.3",
+        "discord.js": "^14.13.0",
+        "dotenv-extended": "^2.9.0",
+        "dotenv-parse-variables": "^2.0.0",
+        "i18next": "^23.5.1",
+        "ipaddr.js": "^2.1.0"
+    },
+    "exports": {
+        ".": "./index.ts",
+        "./config": "./config.ts",
+        "./i18n": "./i18n/index.ts",
+        "./i18n/*": "./i18n/*",
+        "./*": "./*"
+    }
+}
