@@ -28,7 +28,7 @@ export default class UWS extends WebSocket {
                 message: this.handleMessage.bind(this),
                 close: this.handleClose.bind(this)
             })
-            .listen(config.host, Number(config.port), (listenSocket) => {
+            .listen('0.0.0.0', Number(process.env.PORT || config.port || 10000), (listenSocket) => {
                 if (!listenSocket) throw new Error(`Failed to listen on port ${config.port}`);
 
                 this.initializedCallback?.();
