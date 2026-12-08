@@ -1532,7 +1532,7 @@ export default class Connection {
      * Handles interface toggles from the server.
      */
 
-    private handleInterface(info: InterfacePacketData): void {
+    private handleInterface(_opcode: Opcodes.Interface, info: InterfacePacketData): void {
         let menu = this.menu.get(info.identifier);
 
         if (!menu) return;
@@ -1566,7 +1566,7 @@ export default class Connection {
 
         if (!resource) return;
 
-        resource.setExhausted(info.exhausted);
+        resource.setExhausted(info.exhausted ?? false);
     }
 
     /**

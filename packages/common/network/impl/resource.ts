@@ -7,6 +7,7 @@ import type { Modules } from '@kaetram/common/network';
 export type ResourcePacketData = {
     instance: string;
     state: Modules.ResourceState;
+    exhausted?: boolean;
 };
 
 export type ResourcePacketCallback = (data: ResourcePacketData) => void;

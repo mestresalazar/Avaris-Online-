@@ -16,6 +16,7 @@ export interface Friend {
 
 export interface FriendsPacketData {
     list?: Friend;
+    friends?: Friend;
     username?: string;
     status?: boolean;
     serverId?: number;

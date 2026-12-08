@@ -33,7 +33,7 @@ export default class MenuController {
 
     private inventory: Inventory;
     private bank: Bank;
-    private store: Store;
+    public store: Store;
     private profile: Profile;
     private enchant: Enchant;
     private notification: Notification;

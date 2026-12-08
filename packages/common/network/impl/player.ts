@@ -25,6 +25,11 @@ export interface PlayerData extends EntityData {
     maxMana?: number;
 
     equipments: EquipmentData[];
+
+    cash?: number;
+    customTag?: string;
+    xpBoostUntil?: number;
+    isPriority?: boolean;
 }
 
 export default class PlayerPacket extends Packet {
