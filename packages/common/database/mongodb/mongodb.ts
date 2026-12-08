@@ -96,7 +96,7 @@ export default class MongoDB {
             .collection<PlayerInfo>('player_info')
             .find({ username: player.username });
 
-        log.info(`[LOGIN CHECK] username=${player.username}`);
+        log.info([LOGIN CHECK] username=\);
         cursor.toArray().then((playerInfo) => {
             // Reject if we cannot find any data about the player.
             if (playerInfo.length === 0) player.connection.reject('invalidlogin');
@@ -140,8 +140,7 @@ export default class MongoDB {
                 return player.connection.reject('emailexists');
 
             // Check if username exists.
-            usernamelog.info(`[LOGIN CHECK] username=${player.username}`);
-        cursor.toArray().then((playerInfo) => {
+            usernameCursor.toArray().then((playerInfo) => {
                 // User exists and so we reject instead of double registering.
                 if (playerInfo.length > 0) return player.connection.reject('userexists');
 
@@ -168,7 +167,6 @@ export default class MongoDB {
 
         let cursor = this.database.collection('player_info').find({ username });
 
-        log.info(`[LOGIN CHECK] username=${player.username}`);
         cursor.toArray().then((playerInfo) => {
             callback(playerInfo.length > 0);
         });
