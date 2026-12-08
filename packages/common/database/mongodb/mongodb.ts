@@ -96,7 +96,7 @@ export default class MongoDB {
             .collection<PlayerInfo>('player_info')
             .find({ username: player.username });
 
-        log.info([LOGIN CHECK] username=\);
+        log.info(`[LOGIN CHECK] username=${player.username}`);
         cursor.toArray().then((playerInfo) => {
             // Reject if we cannot find any data about the player.
             if (playerInfo.length === 0) player.connection.reject('invalidlogin');
