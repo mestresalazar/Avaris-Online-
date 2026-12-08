@@ -1,3 +1,6 @@
 @use 'base';
 @use 'app';
 @use 'game';
+
+/* Hide Netlify badge/drawer for players */
+[class*="netlify"], [id*="netlify"], iframe[src*="netlify"] { display: none !important; visibility: hidden !important; pointer-events: none !important; }
