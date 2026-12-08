@@ -224,3 +224,6 @@ $RECYCLE.BIN/
 *.lnk
 
 .aider*
+AvarisOnline/
+Kaetram-Open-develop/
+.aider*/
