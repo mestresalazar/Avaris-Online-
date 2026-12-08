@@ -45,7 +45,8 @@ export default class UWS extends WebSocket {
         request: HttpRequest,
         context: us_socket_context_t
     ): void {
-        response.upgrade(
+                log.info(`[UWS UPGRADE] url=${request.getUrl()} cf-ip=${request.getHeader('cf-connecting-ip') || ''} xff=${request.getHeader('x-forwarded-for') || ''}`);
+response.upgrade(
             {
                 url: request.getUrl(),
                 remoteAddress: request.getHeader('cf-connecting-ip')
@@ -64,7 +65,8 @@ export default class UWS extends WebSocket {
      */
 
     private handleConnection(socket: WS<ConnectionInfo>): void {
-        let instance = Utils.createInstance(Modules.EntityType.Player),
+                log.info('[UWS OPEN] socket connected');
+let instance = Utils.createInstance(Modules.EntityType.Player),
             connection = new Connection(instance, socket as HeaderWebSocket);
 
         socket.getUserData().instance = instance;
