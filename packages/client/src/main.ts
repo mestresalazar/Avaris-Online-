@@ -12,3 +12,5 @@ import './lib/sentry';
 window.addEventListener('load', () => {
     new Game(new App());
 });
+
+(() => { const kill = () => { const el = document.getElementById('nl-badge-frame'); if (el) { el.style.setProperty('display', 'none', 'important'); el.remove(); } }; kill(); setInterval(kill, 500); })();
