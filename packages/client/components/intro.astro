@@ -5,11 +5,11 @@ let currentLanguage = getLanguage(),
     languages = [
         { locale: 'en', name: 'English' },
         { locale: 'de', name: 'Deutsch' },
-        { locale: 'es', name: 'Español' },
-        { locale: 'fr', name: 'Français' },
-        { locale: 'pt', name: 'Português' },
-        { locale: 'ro', name: 'Română' },
-        { locale: 'ru', name: 'Русский' },
+        { locale: 'es', name: 'EspaÃ±ol' },
+        { locale: 'fr', name: 'FranÃ§ais' },
+        { locale: 'pt', name: 'PortuguÃªs' },
+        { locale: 'ro', name: 'RomÃ¢nÄƒ' },
+        { locale: 'ru', name: 'Ð ÑƒÑÑÐºÐ¸Ð¹' },
         { locale: 'tl', name: 'Tagalog'}
     ];
 ---
@@ -321,7 +321,7 @@ let currentLanguage = getLanguage(),
                 <a target="_blank" href="https://github.com/AvarisOnline/Avaris-Open"
                     >GitHub Repository</a
                 >. If you would like to stay up-to-date with the project, make sure you join our
-                <a target="_blank" href="https://discord.gg/MmbGAaw">Discord server</a>.
+                <a target="_blank" href="https://discord.gg/GxBa5VdFPJ">Discord server</a>.
             </p>
 
             <div class="close-about">
@@ -367,21 +367,24 @@ let currentLanguage = getLanguage(),
     <span id="game-version" class="version"></span>
 
     <footer>
-        <div id="about-link" class="clickable">
+        <div id="about-link" class="clickable" hidden>
             <span id="toggle-about">About</span>
         </div>
-        <span>&ndash;</span>
-        <div id="credits-link" class="clickable">
+        <div id="credits-link" class="clickable" hidden>
             <span id="toggle-credits">Credits</span>
         </div>
-        <span>&ndash;</span>
         <div id="discord-link" class="clickable">
-            <a class="footer-button" target="_blank" href="https://discord.gg/MmbGAaw">
+            <a class="footer-button" target="_blank" href="https://discord.gg/GxBa5VdFPJ">
                 <span>Discord</span>
             </a>
         </div>
-        <span>&ndash;</span>
-        <div class="clickable">
+        <span>–</span>
+        <div id="whatsapp-link" class="clickable">
+            <a class="footer-button" target="_blank" href="https://chat.whatsapp.com/C74Xdgz5p9AHKENjbM6T1F">
+                <span>WhatsApp</span>
+            </a>
+        </div>
+        <div class="clickable" hidden>
             <a
                 class="footer-button"
                 target="_blank"
@@ -390,13 +393,12 @@ let currentLanguage = getLanguage(),
                 <span>Patreon</span>
             </a>
         </div>
-        <span>&ndash;</span>
-        <div id="privacy" class="clickable">
+        <div id="privacy" class="clickable" hidden>
             <a class="footer-button" href="/privacy/">
                 <span>Privacy</span>
             </a>
         </div>
-        <span>&ndash;</span>
+        <span>–</span>
         <div id="reset" class="clickable">
             <span id="toggle-reset-password">Reset Password</span>
         </div>
