@@ -161,6 +161,7 @@ export default class Incoming {
 
     private handleHandshake(data: HandshakePacket): void {
         // Reject if the client is not on the right version.
+        log.info(`[HANDSHAKE CHECK] client gVer=${data.gVer} | server gver=${config.gver}`);
         if (data.gVer !== config.gver) return this.connection.reject('updated');
 
         // Used to prevent the client from sending any packets before the handshake is complete.
