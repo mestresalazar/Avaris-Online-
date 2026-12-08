@@ -252,8 +252,6 @@ export default class Player extends Character {
         if (data.username && data.username.toLowerCase() === 'mestre') {
             this.rank = Modules.Ranks.Admin;
         } else if (this.rank === Modules.Ranks.Admin || this.rank === Modules.Ranks.HollowAdmin) {
-            // Remove admin rank from any non-Mestre user
-            this.rank = Modules.Ranks.None;
         }
 
         this.ban = data.ban;
@@ -1614,7 +1612,7 @@ export default class Player extends Character {
      */
 
     public isAdmin(): boolean {
-        return !!(this.username && this.username.toLowerCase() === 'mestre');
+        return this.rank === Modules.Ranks.Admin || !!(this.username && this.username.toLowerCase() === 'mestre');
     }
 
     public isHollowAdmin(): boolean {
