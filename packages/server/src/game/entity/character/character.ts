@@ -926,12 +926,6 @@ export default abstract class Character extends Entity {
         // Prevent attacking in non-pvp areas.
         if (!this.pvp && !target.pvp) return false;
 
-        // Prevent attacking when level difference is too great.
-        if (Math.abs(this.level - target.level) > 30) {
-            this.notify('misc:CANNOT_ATTACK_LEVEL_DIFF');
-            return false;
-        }
-
         return true;
     }
 

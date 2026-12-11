@@ -62,6 +62,7 @@ export default abstract class Skill {
     public addExperience(experience: number, withInfo = true): void {
         let previousLevel = this.level;
 
+        experience = Formulas.getExperienceGain(experience);
         this.setExperience(this.experience + experience);
 
         this.experienceCallback?.(
@@ -82,6 +83,25 @@ export default abstract class Skill {
     public setExperience(experience: number): void {
         this.level = Formulas.expToLevel(experience);
         this.experience = experience;
+    }
+
+    /**
+     * Sets the skill to an exact level using the same experience scale as normal progress.
+     */
+
+    public setLevel(level: number): void {
+        let previousLevel = this.level;
+
+        this.setExperience(Formulas.getExperienceForLevel(level));
+
+        this.experienceCallback?.(
+            this.type,
+            this.name,
+            false,
+            0,
+            this.level,
+            this.level !== previousLevel
+        );
     }
 
     /**

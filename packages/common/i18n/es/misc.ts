@@ -11,8 +11,6 @@ export default {
     CANNOT_ATTACK_PET: '¿Estás loco? ¿Por qué atacarías a una mascota?',
     CANNOT_ATTACK_PREY: 'No puedes atacar mientras eres la presa.',
     CANNOT_ATTACK_TARGET: 'No puedes atacar a alguien que no es tu objetivo.',
-    CANNOT_ATTACK_LEVEL_DIFF:
-        'No puedes atacar a alguien con 30 niveles por encima o por debajo de ti.',
     CANNOT_DO_THAT: 'No puedes hacer eso ahora mismo.',
     CANNOT_DROP_ITEM_DOOR:
         'No puedes dejar caer este artículo mientras estás parado en una puerta.',

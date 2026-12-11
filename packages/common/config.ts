@@ -91,7 +91,24 @@ function camelCase(str: string): string {
         .replace(/([_-][a-z])/g, (group) => group.toUpperCase().replace('-', '').replace('_', ''));
 }
 
-let { NODE_ENV } = process.env,
+let {
+        NODE_ENV,
+        DATABASE,
+        SKIP_DATABASE,
+        MONGODB_DATABASE,
+        MONGODB_HOST,
+        MONGODB_USER,
+        MONGODB_PASSWORD,
+        MONGODB_SRV,
+        MONGODB_TLS,
+        MONGODB_AUTH_SOURCE,
+        ACCEPT_LICENSE,
+        TUTORIAL_ENABLED,
+        HOST,
+        PORT,
+        CLIENT_REMOTE_HOST,
+        CLIENT_REMOTE_PORT
+    } = process.env,
     env = dotenv.load({ path: `../../.env`, defaults: '../../.env.defaults' }),
     nodeEnvConfig = `../../.env.${NODE_ENV}`,
     nodeEnvConfigExists = await fs.stat(nodeEnvConfig).catch(() => false);
@@ -115,21 +132,28 @@ config.hubHost ||= config.host;
 config.hubWsHost ||= config.hubHost;
 config.adminHost ||= config.hubHost;
 config.remoteServerHost ||= config.host;
-config.database ||= (process.env.DATABASE as DatabaseTypes) || ('mongodb' as DatabaseTypes);
-config.skipDatabase ??= process.env.SKIP_DATABASE === 'true' ? true : false;
-config.mongodbDatabase ||= process.env.MONGODB_DATABASE || 'avaris_online';
-config.mongodbHost ||= process.env.MONGODB_HOST || 'cluster0.f7fmtb1.mongodb.net';
-config.mongodbUser ||= process.env.MONGODB_USER || 'rafaellimaaypa_db_user';
-config.mongodbPassword ||= process.env.MONGODB_PASSWORD || '98546478';
-config.mongodbSrv ??= process.env.MONGODB_SRV === 'false' ? false : true;
-config.mongodbTls ??= process.env.MONGODB_TLS === 'false' ? false : true;
-config.mongodbAuthSource ||= process.env.MONGODB_AUTH_SOURCE || 'admin';
-config.acceptLicense = process.env.ACCEPT_LICENSE === 'false' ? false : true;
-config.tutorialEnabled ??= process.env.TUTORIAL_ENABLED === 'true' ? true : false;
-config.host ||= process.env.HOST || '0.0.0.0';
-config.port ||= Number(process.env.PORT) || 10000;
-config.clientRemoteHost ||= process.env.CLIENT_REMOTE_HOST || config.host;
-config.clientRemotePort ||= Number(process.env.CLIENT_REMOTE_PORT) || config.port;
+config.database ||= (DATABASE as DatabaseTypes) || ('mongodb' as DatabaseTypes);
+config.skipDatabase ??= SKIP_DATABASE === 'true' ? true : false;
+config.mongodbDatabase ||= MONGODB_DATABASE || 'avaris_online';
+config.mongodbHost ||= MONGODB_HOST || 'cluster0.f7fmtb1.mongodb.net';
+config.mongodbUser ||= MONGODB_USER || 'rafaellimaaypa_db_user';
+config.mongodbPassword ||= MONGODB_PASSWORD || '98546478';
+config.mongodbSrv ??= MONGODB_SRV === 'false' ? false : true;
+config.mongodbTls ??= MONGODB_TLS === 'false' ? false : true;
+config.mongodbAuthSource ||= MONGODB_AUTH_SOURCE || 'admin';
+if (MONGODB_HOST) config.mongodbHost = MONGODB_HOST;
+if (MONGODB_SRV === 'true') config.mongodbSrv = true;
+if (MONGODB_SRV === 'false') config.mongodbSrv = false;
+if (MONGODB_TLS === 'true') config.mongodbTls = true;
+if (MONGODB_TLS === 'false') config.mongodbTls = false;
+config.acceptLicense = ACCEPT_LICENSE === 'false' ? false : true;
+config.tutorialEnabled ??= TUTORIAL_ENABLED === 'true' ? true : false;
+config.host ||= HOST || '0.0.0.0';
+config.port ||= Number(PORT) || 10000;
+config.clientRemoteHost ||= CLIENT_REMOTE_HOST || config.host;
+config.clientRemotePort ||= Number(CLIENT_REMOTE_PORT) || config.port;
+if (SKIP_DATABASE === 'true') config.skipDatabase = true;
+if (SKIP_DATABASE === 'false') config.skipDatabase = false;
 
 if (NODE_ENV === 'e2e' && !config.mongodbDatabase.includes('e2e')) {
     console.error(

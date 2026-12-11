@@ -20,15 +20,25 @@ import { locales, defaultLocale, dir, t, type Locale } from '@kaetram/common/i18
 
 export let env = exposedConfig('name', 'host', 'ssl', 'serverId', 'sentryDsn', 'acceptLicense');
 
-let clientHost = config.clientRemoteHost || (config.hubEnabled ? config.hubHost : config.host),
-    clientPort = config.clientRemotePort || (config.hubEnabled ? config.hubPort : config.port),
-    hub = config.ssl ? `https://${clientHost}` : `http://${clientHost}:${clientPort}`;
+let localClientBuild = process.env.LOCAL_CLIENT_BUILD === 'true',
+    clientHost = localClientBuild
+        ? '127.0.0.1'
+        : config.clientRemoteHost || (config.hubEnabled ? config.hubHost : config.host),
+    clientPort = localClientBuild
+        ? 10000
+        : config.clientRemotePort || (config.hubEnabled ? config.hubPort : config.port),
+    hub = localClientBuild
+        ? `http://${clientHost}:${clientPort}`
+        : config.ssl
+          ? `https://${clientHost}`
+          : `http://${clientHost}:${clientPort}`;
 
 Object.assign(env, {
     version: config.gver,
     minor: config.minor,
     host: clientHost,
     port: clientPort,
+    ssl: localClientBuild ? false : config.ssl,
     hub: config.hubEnabled && hub
 });
 

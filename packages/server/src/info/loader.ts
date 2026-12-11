@@ -44,9 +44,10 @@ export default class Loader {
     private loadLevels(): void {
         Formulas.LevelExp[0] = 0;
 
-        for (let i = 1; i < Modules.Constants.MAX_LEVEL; i++) {
+        for (let i = 1; i <= Modules.Constants.MAX_LEVEL; i++) {
             let points = Math.floor(0.25 * Math.floor(i + 300 * Math.pow(2, i / 7)));
-            Formulas.LevelExp[i] = points + Formulas.LevelExp[i - 1];
+            Formulas.LevelExp[i] =
+                Formulas.getExperienceRequirement(points) + Formulas.LevelExp[i - 1];
         }
     }
 }

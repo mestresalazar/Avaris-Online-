@@ -1,4 +1,3 @@
-import Formulas from '../info/formulas';
 import Item from '../game/entity/objects/item';
 import Character from '../game/entity/character/character';
 import Items from '../../data/items.json';
@@ -898,18 +897,19 @@ export default class Commands {
 
                 if (!skill) return this.player.notify('Invalid skill.');
 
-                if (x < skill.level) {
-                    skill.setExperience(0);
-                    skill.addExperience(0);
-                } else skill.addExperience(Formulas.levelsToExperience(skill.level, x));
+                if (x < 1 || x > Modules.Constants.MAX_LEVEL)
+                    return this.player.notify(
+                        `Invalid level. Expected a value from 1 to ${Modules.Constants.MAX_LEVEL}.`
+                    );
+
+                skill.setLevel(x);
 
                 return;
             }
 
             case 'resetskills': {
                 this.player.skills.forEachSkill((skill: Skill) => {
-                    skill.setExperience(0);
-                    skill.addExperience(0);
+                    skill.setLevel(1);
                 });
                 this.player.skills.sync();
                 break;
@@ -917,9 +917,10 @@ export default class Commands {
 
             case 'max': {
                 this.player.skills.forEachSkill((skill: Skill) => {
-                    skill.setExperience(0);
-                    skill.addExperience(696_420_969);
+                    skill.setLevel(Modules.Constants.MAX_LEVEL);
                 });
+
+                this.player.skills.sync();
                 break;
             }
 

@@ -6,6 +6,21 @@ import type { Stats } from '@kaetram/common/types/item';
 
 export default {
     LevelExp: [] as number[],
+    ExperienceDifficulty: 20,
+
+    getExperienceRequirement(experience: number): number {
+        return experience * this.ExperienceDifficulty;
+    },
+
+    getExperienceGain(experience: number): number {
+        return experience / this.ExperienceDifficulty;
+    },
+
+    getExperienceForLevel(level: number): number {
+        if (level < 0) return -1;
+
+        return this.LevelExp[level] ?? -1;
+    },
 
     /**
      * Damage is calculated by taking into consideration the attacker's accuracy
@@ -353,7 +368,12 @@ export default {
      */
 
     levelsToExperience(startLevel: number, endLevel: number): number {
-        return this.LevelExp[endLevel] - this.LevelExp[startLevel];
+        let startExperience = this.getExperienceForLevel(startLevel),
+            endExperience = this.getExperienceForLevel(endLevel);
+
+        if (startExperience < 0 || endExperience < 0) return -1;
+
+        return endExperience - startExperience;
     },
 
     /**

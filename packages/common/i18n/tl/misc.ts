@@ -10,7 +10,6 @@ export default {
     CANNOT_ATTACK_PET: 'BAWLIW KABA?! Nasisiraan kaba ng bait? bakit ka umaatake ng hayop?!',
     CANNOT_ATTACK_PREY: 'Hindi ka maaring umatake habang ikaw ang biktima.',
     CANNOT_ATTACK_TARGET: 'Hindi mo maaring atakihin ang salakayin na hindi mo target.',
-    CANNOT_ATTACK_LEVEL_DIFF: 'Hindi mo maaring atakihin ang player na higit 30 levels sa iyo.',
     CANNOT_DO_THAT: 'Hindi mo magawa yan ngayon.',
     CANNOT_DROP_ITEM_DOOR:
         'Hindi mo pwedeng mabitawan ang item na ito habang ikaw ay nakatayo sa isang pinto.',

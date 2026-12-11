@@ -115,6 +115,8 @@ export default class SocketHandler {
      */
 
     public updateLastTime(address: string): void {
+        if (!this.addresses[address]) this.addresses[address] = { count: 0, lastTime: 0 };
+
         this.addresses[address].lastTime = Date.now();
     }
 

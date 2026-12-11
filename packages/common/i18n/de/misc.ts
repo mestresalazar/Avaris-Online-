@@ -13,8 +13,6 @@ export default {
         'Du bist verrückt? Du hast den Verstand verloren? Warum solltest du ein Haustier angreifen?',
     CANNOT_ATTACK_PREY: 'Du kannst nicht angreifen, wenn du die Beute bist.',
     CANNOT_ATTACK_TARGET: 'Du kannst niemanden angreifen, der nicht dein Ziel ist.',
-    CANNOT_ATTACK_LEVEL_DIFF:
-        'Du kannst niemanden angreifen, der mehr als 30 Levels über oder unter dir ist.',
     CANNOT_DO_THAT: 'Du kannst das im Moment nicht tun.',
     CANNOT_DROP_ITEM_DOOR:
         'Du kannst diesen Gegenstand nicht fallen lassen, wenn du in einer Tür stehst.',

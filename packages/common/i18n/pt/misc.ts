@@ -11,7 +11,6 @@ export default {
     CANNOT_ATTACK_PET: 'Are you crazy? Are you out of your mind? Why would you attack a pet?',
     CANNOT_ATTACK_PREY: 'You cannot attack while you are the prey.',
     CANNOT_ATTACK_TARGET: 'You cannot attack someone who is not your target.',
-    CANNOT_ATTACK_LEVEL_DIFF: 'You cannot attack someone more than 30 levels above or below you.',
     CANNOT_DO_THAT: 'You cannot do that right now.',
     CANNOT_DROP_ITEM_DOOR: 'You cannot drop this item while standing in a door.',
     CANNOT_PASS_DOOR: 'You cannot pass through this door.',
