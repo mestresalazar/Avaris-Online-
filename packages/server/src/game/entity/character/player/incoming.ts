@@ -245,7 +245,7 @@ export default class Incoming {
                 this.player.isGuest = true; // Makes sure player doesn't get saved to database.
                 this.player.username = `guest${Utils.counter++}`; // Generate a random guest username.
 
-                this.player.load(Creator.serialize(this.player));
+                this.player.loadGuest(Creator.serialize(this.player));
                 this.player.giveStarterItems();
                 return;
             }

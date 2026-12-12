@@ -328,6 +328,54 @@ export default class Player extends Character {
         this.status.load(data.effects);
     }
 
+    public loadGuest(
+        data: PlayerInfo & {
+            cash?: number;
+            customTag?: string;
+            xpBoostUntil?: number;
+            isPriority?: boolean;
+        }
+    ): void {
+        this.x = data.x;
+        this.y = data.y;
+        this.name = data.username;
+        this.username = data.username;
+        this.guild = data.guild;
+        this.rank = data.rank || Modules.Ranks.None;
+        this.cash = data.cash || 0;
+        this.customTag = data.customTag || '';
+        this.xpBoostUntil = data.xpBoostUntil || 0;
+        this.isPriority = data.isPriority || false;
+        this.ban = data.ban;
+        this.jail = data.jail;
+        this.mute = data.mute;
+        this.orientation = data.orientation;
+        this.mapVersion = data.mapVersion;
+        this.regionsLoaded = data.regionsLoaded || [];
+        this.lastGlobalChat = data.lastGlobalChat || 0;
+
+        this.hitPoints.updateHitPoints(data.hitPoints);
+        this.mana.updateMana(data.mana);
+        this.friends.load([]);
+        this.skills.load([]);
+        this.equipment.load([]);
+        this.inventory.load([]);
+        this.inventoryLoaded = true;
+        this.bank.load([]);
+        this.statistics.load({} as never);
+        this.abilities.load({ abilities: [] } as never);
+        this.quests.load([]);
+        this.achievements.load([]);
+
+        this.world.client.send(
+            new PlayerPacket(Opcodes.Player.Login, {
+                username: this.username,
+                guild: this.guild
+            })
+        );
+        this.intro();
+    }
+
     /**
      * Loads the equipment data from the database.
      */
