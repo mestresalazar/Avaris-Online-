@@ -227,3 +227,6 @@ $RECYCLE.BIN/
 AvarisOnline/
 Kaetram-Open-develop/
 .aider*/
+
+# Local Netlify folder
+.netlify
