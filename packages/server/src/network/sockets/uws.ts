@@ -21,6 +21,9 @@ export default class UWS extends WebSocketBase {
     private httpServer: http.Server;
     private webSocketServer: WebSocketServer;
     private connections = new Map<NativeConnection, Connection>();
+    private connectionCount = 0;
+    private handshakeCount = 0;
+    private guestLoginCount = 0;
 
     public constructor(socketHandler: SocketHandler) {
         super(config.host, config.port, socketHandler);
@@ -53,7 +56,10 @@ export default class UWS extends WebSocketBase {
                         status: 'ok',
                         service: 'avaris-game-server',
                         ws: true,
-                        renderCommit: process.env.RENDER_GIT_COMMIT || 'unknown'
+                        renderCommit: process.env.RENDER_GIT_COMMIT || 'unknown',
+                        connections: this.connectionCount,
+                        handshakes: this.handshakeCount,
+                        guestLogins: this.guestLoginCount
                     })
                 );
             }
@@ -114,6 +120,7 @@ export default class UWS extends WebSocketBase {
             return;
         }
 
+        this.connectionCount++;
         this.connections.set(socket, connection);
         this.addCallback?.(connection);
 
@@ -126,6 +133,8 @@ export default class UWS extends WebSocketBase {
 
             try {
                 if (connection.isDuplicate(payload)) return;
+                if (payload.includes('"opcode":2')) this.guestLoginCount++;
+                if (payload.includes('"gVer"')) this.handshakeCount++;
                 connection.messageCallback?.(JSON.parse(payload));
             } catch (error) {
                 log.error(`Message could not be parsed: ${payload}.`);
