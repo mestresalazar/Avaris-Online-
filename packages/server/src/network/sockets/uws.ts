@@ -25,7 +25,34 @@ export default class UWS extends WebSocketBase {
     public constructor(socketHandler: SocketHandler) {
         super(config.host, config.port, socketHandler);
 
-        this.httpServer = http.createServer((_request, response) => {
+        this.httpServer = http.createServer((request, response) => {
+            let { origin } = request.headers,
+                allowedOrigin =
+                    origin === 'https://incandescent-cat-283d87.netlify.app' ||
+                    origin === 'http://localhost:9000' ||
+                    origin === 'http://127.0.0.1:9000'
+                        ? origin
+                        : undefined;
+
+            if (allowedOrigin) {
+                response.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+                response.setHeader('Vary', 'Origin');
+            }
+            response.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+            response.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+            if (request.method === 'OPTIONS') {
+                response.writeHead(204);
+                return response.end();
+            }
+
+            if (request.url === '/health') {
+                response.writeHead(200, { 'Content-Type': 'application/json' });
+                return response.end(
+                    JSON.stringify({ status: 'ok', service: 'avaris-game-server', ws: true })
+                );
+            }
+
             response.writeHead(200, { 'Content-Type': 'text/plain' });
             response.end('Avaris Online game server');
         });
@@ -51,21 +78,36 @@ export default class UWS extends WebSocketBase {
 
     private handleRequest(request: WebSocketRequest): void {
         let { headers } = request.httpRequest,
+            origin = String(request.origin || ''),
+            allowed =
+                origin === '' ||
+                origin === 'https://incandescent-cat-283d87.netlify.app' ||
+                origin === 'http://localhost:9000' ||
+                origin === 'http://127.0.0.1:9000',
             remoteAddress =
                 String(headers['cf-connecting-ip'] || '').trim() ||
                 String(headers['x-forwarded-for'] || '')
                     .split(',')[0]
                     .trim() ||
                 request.remoteAddress,
-            socket = request.accept(request.requestedProtocols[0] || '', request.origin),
+            socket = allowed
+                ? request.accept(request.requestedProtocols[0] || '', request.origin)
+                : undefined,
             instance = Utils.createInstance(Modules.EntityType.Player),
-            adapter = {
-                remoteAddress,
-                send: (message: string) => socket.sendUTF(message),
-                end: (code = 1000, reason = '') => socket.drop(code, reason),
-                getRemoteAddressAsText: () => remoteAddress
-            } as unknown as HeaderWebSocket,
-            connection = new Connection(instance, adapter);
+            adapter = socket
+                ? ({
+                      remoteAddress,
+                      send: (message: string) => socket.sendUTF(message),
+                      end: (code = 1000, reason = '') => socket.drop(code, reason),
+                      getRemoteAddressAsText: () => remoteAddress
+                  } as unknown as HeaderWebSocket)
+                : undefined,
+            connection = socket && adapter ? new Connection(instance, adapter) : undefined;
+
+        if (!socket || !connection) {
+            request.reject(403, 'Origin not allowed');
+            return;
+        }
 
         this.connections.set(socket, connection);
         this.addCallback?.(connection);
