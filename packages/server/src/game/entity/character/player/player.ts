@@ -356,25 +356,12 @@ export default class Player extends Character {
         this.regionsLoaded = data.regionsLoaded || [];
         this.lastGlobalChat = data.lastGlobalChat || 0;
 
-        this.hitPoints.updateHitPoints(data.hitPoints);
-        this.mana.updateMana(data.mana);
-        this.friends.load([]);
+        if (data.hitPoints) this.hitPoints.updateHitPoints(data.hitPoints);
+        if (data.mana) this.mana.updateMana(data.mana);
         this.skills.load([]);
         this.equipment.load([]);
         this.inventory.load([]);
         this.inventoryLoaded = true;
-        this.bank.load([]);
-        this.statistics.load({} as never);
-        this.abilities.load({ abilities: [] } as never);
-        this.quests.load([]);
-        this.achievements.load([]);
-
-        this.world.client.send(
-            new PlayerPacket(Opcodes.Player.Login, {
-                username: this.username,
-                guild: this.guild
-            })
-        );
         this.intro();
     }
 
