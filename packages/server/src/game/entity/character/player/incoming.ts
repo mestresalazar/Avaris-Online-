@@ -1,5 +1,4 @@
 import Commands from '../../../../controllers/commands';
-import { networkStatus } from '../../../../network/status';
 
 import sanitizer from 'sanitizer';
 import config from '@kaetram/common/config';
@@ -241,7 +240,6 @@ export default class Incoming {
             }
 
             case Opcodes.Login.Guest: {
-                networkStatus.guestLoadStarted++;
                 // Authenticated so that we send the logout packet to the hub.
                 this.player.authenticated = true;
                 this.player.isGuest = true; // Makes sure player doesn't get saved to database.
