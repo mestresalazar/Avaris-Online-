@@ -7,6 +7,7 @@ import Entities from '../controllers/entities';
 import Stores from '../controllers/stores';
 import Warps from '../controllers/warps';
 import Guilds from '../controllers/guilds';
+import Parties from '../controllers/parties';
 import Crafting from '../controllers/crafting';
 import API from '../network/api';
 import Network from '../network/network';
@@ -51,6 +52,7 @@ export default class World {
     public enchanter: Enchanter = new Enchanter();
     public crafting: Crafting = new Crafting();
     public guilds: Guilds;
+    public parties: Parties;
     public client: Client;
     public events: Events;
 
@@ -75,6 +77,7 @@ export default class World {
         this.network = new Network(this);
         this.minigames = new Minigames(this);
         this.guilds = new Guilds(this);
+        this.parties = new Parties(this);
         this.client = new Client(this);
         this.events = new Events(this);
 

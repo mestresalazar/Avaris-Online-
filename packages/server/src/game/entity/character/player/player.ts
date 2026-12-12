@@ -451,6 +451,8 @@ export default class Player extends Character {
      */
 
     public handleClose(): void {
+        this.world.parties.disconnect(this);
+
         // Stops the character-based intervals
         this.stop();
 

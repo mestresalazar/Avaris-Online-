@@ -38,6 +38,7 @@ import type {
     LootBagPacket
 } from '@kaetram/common/types/messages/incoming';
 import type { QuestPacketData } from '@kaetram/common/network/impl/quest';
+import type { PartyRequest } from '@kaetram/common/network/impl/party';
 
 export default class Incoming {
     private world: World;
@@ -121,6 +122,9 @@ export default class Incoming {
                     }
                     case Packets.Guild: {
                         return this.handleGuild(message);
+                    }
+                    case Packets.Party: {
+                        return this.world.parties.handle(this.player, message as PartyRequest);
                     }
                     case Packets.Warp: {
                         return this.handleWarp(message);

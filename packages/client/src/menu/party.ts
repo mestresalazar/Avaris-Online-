@@ -20,6 +20,11 @@ export default class Party extends Menu {
         super('#party', '#close-party', '#party-button');
 
         this.input.addEventListener('keydown', (event) => event.stopPropagation());
+        this.button.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            this.toggle();
+        });
         this.createButton.addEventListener('click', () => this.send('create'));
         this.leaveButton.addEventListener('click', () => this.send('leave'));
         document

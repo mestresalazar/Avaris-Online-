@@ -87,7 +87,10 @@ export default class Skills {
         }
 
         // Create a callback that links to `handleExperience` for every skill.
-        this.forEachSkill((skill: Skill) => skill.onExperience(this.handleExperience.bind(this)));
+        this.forEachSkill((skill: Skill) => {
+            skill.onExperience(this.handleExperience.bind(this));
+            skill.onAward(this.awardExperience.bind(this));
+        });
 
         this.loaded = true;
 
@@ -132,6 +135,22 @@ export default class Skills {
                 maxMana: this.player.mana.getMaxMana()
             })
         );
+    }
+
+    public isLoaded(): boolean {
+        return this.loaded;
+    }
+
+    private awardExperience(type: Modules.Skills, experience: number, withInfo: boolean): void {
+        let members = this.player.world.parties
+            .nearby(this.player)
+            .filter((member) => member.skills.isLoaded());
+
+        if (members.length === 0) members = [this.player];
+
+        let amount = (experience * (1 + (members.length - 1) * 0.25)) / members.length;
+
+        for (let member of members) member.skills.get(type).grantExperience(amount, withInfo);
     }
 
     /**
