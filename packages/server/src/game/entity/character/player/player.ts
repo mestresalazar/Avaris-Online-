@@ -15,6 +15,7 @@ import Mana from '../points/mana';
 import Character from '../character';
 import Item from '../../objects/item';
 import Formulas from '../../../../info/formulas';
+import { networkStatus } from '../../../../network/status';
 
 import Utils from '@kaetram/common/util/utils';
 import log from '@kaetram/common/util/log';
@@ -289,6 +290,7 @@ export default class Player extends Character {
                 })
             );
             this.intro();
+            networkStatus.guestLoadCompleted++;
             return;
         }
 
@@ -601,8 +603,10 @@ export default class Player extends Character {
         this.entities.addPlayer(this);
 
         let welcome = new WelcomePacket(this.serialize(false, true, true));
-        if (this.isGuest) this.connection.send([welcome.serialize()]);
-        else this.send(welcome);
+        if (this.isGuest) {
+            this.connection.send([welcome.serialize()]);
+            networkStatus.guestWelcomeSent++;
+        } else this.send(welcome);
     }
 
     /**

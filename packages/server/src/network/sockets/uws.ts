@@ -2,6 +2,7 @@ import http from 'node:http';
 
 import WebSocketBase from '../websocket';
 import Connection from '../connection';
+import { networkStatus } from '../status';
 
 import WebSocket from 'websocket';
 import log from '@kaetram/common/util/log';
@@ -59,7 +60,10 @@ export default class UWS extends WebSocketBase {
                         renderCommit: process.env.RENDER_GIT_COMMIT || 'unknown',
                         connections: this.connectionCount,
                         handshakes: this.handshakeCount,
-                        guestLogins: this.guestLoginCount
+                        guestLogins: this.guestLoginCount,
+                        guestLoadStarted: networkStatus.guestLoadStarted,
+                        guestLoadCompleted: networkStatus.guestLoadCompleted,
+                        guestWelcomeSent: networkStatus.guestWelcomeSent
                     })
                 );
             }
