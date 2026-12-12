@@ -20,18 +20,18 @@ import { locales, defaultLocale, dir, t, type Locale } from '@kaetram/common/i18
 
 export let env = exposedConfig('name', 'host', 'ssl', 'serverId', 'sentryDsn', 'acceptLicense');
 
-let localClientBuild = process.env.LOCAL_CLIENT_BUILD === 'true',
+let localClientBuild = process.env.LOCAL_CLIENT_BUILD === 'true' || import.meta.env.DEV,
     clientHost = localClientBuild
         ? '127.0.0.1'
         : config.clientRemoteHost || (config.hubEnabled ? config.hubHost : config.host),
     clientPort = localClientBuild
-        ? 10000
+        ? 10_000
         : config.clientRemotePort || (config.hubEnabled ? config.hubPort : config.port),
     hub = localClientBuild
         ? `http://${clientHost}:${clientPort}`
         : config.ssl
-          ? `https://${clientHost}`
-          : `http://${clientHost}:${clientPort}`;
+        ? `https://${clientHost}`
+        : `http://${clientHost}:${clientPort}`;
 
 Object.assign(env, {
     version: config.gver,
@@ -128,10 +128,18 @@ export default defineConfig({
     server: { host: true, port: 9000 },
     vite: {
         plugins,
-        build: { sourcemap: true },
+        resolve: {
+            alias: {
+                '@kaetram/common': fileURLToPath(new URL('../common', import.meta.url)),
+                '@kaetram/server': fileURLToPath(new URL('../server', import.meta.url))
+            }
+        },
+        build: { sourcemap: true, target: 'esnext' },
+        esbuild: { target: 'esnext' },
+        optimizeDeps: { esbuildOptions: { target: 'esnext' } },
         server: {
             strictPort: true,
-            hmr: { protocol: 'ws', host: config.host, port: 5183 }
+            hmr: { protocol: 'ws', host: '127.0.0.1', port: 5183 }
         },
         define: { globalConfig: env },
         css: {

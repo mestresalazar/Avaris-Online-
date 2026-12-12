@@ -121,7 +121,7 @@ export default class State extends Menu {
 
         // Synchronize the player's general information
         this.level.textContent = `Level ${this.player.level}`;
-        this.experience.textContent = `${this.player.getTotalExperience()}`;
+        this.experience.textContent = Math.round(this.player.getTotalExperience()).toLocaleString();
 
         // Synchronize equipment data
         this.helmet.style.backgroundImage =

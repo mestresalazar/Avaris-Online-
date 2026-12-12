@@ -152,6 +152,7 @@ export default class MongoDB {
                 player.statistics.creationTime = Date.now();
 
                 player.load(Creator.serialize(player));
+                player.giveStarterItems();
             });
         });
     }

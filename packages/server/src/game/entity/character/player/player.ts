@@ -103,6 +103,9 @@ export default class Player extends Character {
     public handler: Handler;
 
     public ready = false; // indicates if login processed finished
+    private starterItemsPending = false;
+    private starterItemsEligible = false;
+    private inventoryLoaded = false;
     public authenticated = false;
     public isGuest = false;
     public canTalk = true;
@@ -231,7 +234,14 @@ export default class Player extends Character {
      * @param data PlayerInfo object containing all data.
      */
 
-    public async load(data: PlayerInfo & { cash?: number; customTag?: string; xpBoostUntil?: number; isPriority?: boolean }): Promise<void> {
+    public async load(
+        data: PlayerInfo & {
+            cash?: number;
+            customTag?: string;
+            xpBoostUntil?: number;
+            isPriority?: boolean;
+        }
+    ): Promise<void> {
         // The player's ban timestamp is in the future, so they are still banned.
         if (data.ban > Date.now()) return this.connection.reject('banned');
 
@@ -249,10 +259,8 @@ export default class Player extends Character {
         this.isPriority = data.isPriority || false;
 
         // Strictly auto-assign Admin rank ONLY if username is "Mestre" (case-insensitive)
-        if (data.username && data.username.toLowerCase() === 'mestre') {
+        if (data.username && data.username.toLowerCase() === 'mestre')
             this.rank = Modules.Ranks.Admin;
-        } else if (this.rank === Modules.Ranks.Admin || this.rank === Modules.Ranks.HollowAdmin) {
-        }
 
         this.ban = data.ban;
         this.jail = data.jail;
@@ -311,8 +319,81 @@ export default class Player extends Character {
      * Loads the inventory data from the database.
      */
 
+    private starterItemsGiven = false;
+
+    private grantStarterItemsNow(): void {
+        if (!this.inventoryLoaded || !this.starterItemsEligible || this.starterItemsGiven) return;
+
+        let hasSword = this.inventory.hasItem('coppersword', 1),
+            hasAxe = this.inventory.hasItem('bronzeaxe', 1);
+
+        if (!hasSword) this.inventory.add(new Item('coppersword', -1, -1, false, 1));
+        if (!hasAxe) this.inventory.add(new Item('bronzeaxe', -1, -1, false, 1));
+
+        if (this.inventory.hasItem('coppersword', 1) && this.inventory.hasItem('bronzeaxe', 1)) {
+            this.starterItemsGiven = true;
+            this.starterItemsPending = false;
+
+            if (this.authenticated && !this.isGuest) this.save();
+        }
+
+        this.handler.syncInventory();
+    }
     public loadInventory(): void {
-        this.database.loader?.loadInventory(this, this.inventory.load.bind(this.inventory));
+        let { loader } = this.database;
+        if (!loader?.loadInventory) {
+            this.inventoryLoaded = true;
+            this.handleInventoryLoaded();
+            return;
+        }
+        loader.loadInventory(this, (items) => {
+            this.inventory.load(Array.isArray(items) ? items : []);
+            this.inventoryLoaded = true;
+            this.handleInventoryLoaded();
+        });
+    }
+    public isStarterItemsPending(): boolean {
+        return this.starterItemsPending;
+    }
+    public flushStarterItems(): void {
+        if (this.starterItemsPending && !this.starterItemsGiven) {
+            this.grantStarterItemsNow();
+            return;
+        }
+
+        if (this.ready && this.starterItemsGiven) {
+            this.handler.syncInventory();
+            if (!this.isGuest) this.save();
+        }
+    }
+    public giveStarterItems(): void {
+        if (this.starterItemsGiven) return;
+        this.starterItemsEligible = true;
+        this.starterItemsPending = true;
+        this.grantStarterItemsNow();
+
+        this.scheduleStarterItemsSync();
+    }
+    public scheduleStarterItemsSync(): void {
+        if (!this.starterItemsEligible) return;
+
+        for (let delay of [100, 500, 1500, 3000])
+            setTimeout(() => {
+                if (this.connection.closed) return;
+
+                if (this.starterItemsPending) this.grantStarterItemsNow();
+                else if (this.starterItemsGiven) this.handler.syncInventory();
+            }, delay);
+    }
+    public isInventoryLoaded(): boolean {
+        return this.inventoryLoaded;
+    }
+    private handleInventoryLoaded(): void {
+        if (this.starterItemsPending) {
+            this.grantStarterItemsNow();
+            return;
+        }
+        this.handler.syncInventory();
     }
 
     /**
@@ -900,9 +981,7 @@ export default class Player extends Character {
         let experience = damage * this.world.getExperiencePerHit(),
             weapon = this.equipment.getWeapon();
 
-        if (Date.now() < this.xpBoostUntil) {
-            experience *= 2;
-        }
+        if (Date.now() < this.xpBoostUntil) experience *= 2;
 
         if (!this.hasManaForAttack()) experience = Math.floor(experience / 2);
 
@@ -1398,11 +1477,7 @@ export default class Player extends Character {
     public override getDisplayInfo(): EntityDisplayInfo {
         return {
             instance: this.instance,
-            colour: this.isAdmin()
-                ? '#FF0000'
-                : this.team === Team.Red
-                ? 'red'
-                : 'blue'
+            colour: this.isAdmin() ? '#FF0000' : this.team === Team.Red ? 'red' : 'blue'
         };
     }
 
@@ -1612,7 +1687,10 @@ export default class Player extends Character {
      */
 
     public isAdmin(): boolean {
-        return this.rank === Modules.Ranks.Admin || !!(this.username && this.username.toLowerCase() === 'mestre');
+        return (
+            this.rank === Modules.Ranks.Admin ||
+            !!(this.username && this.username.toLowerCase() === 'mestre')
+        );
     }
 
     public isHollowAdmin(): boolean {
@@ -1750,9 +1828,8 @@ export default class Player extends Character {
 
         let name = Utils.formatName(this.username);
 
-        if (this.customTag) {
+        if (this.customTag)
             name = `<span style="color: #FFD700; font-weight: bold;">[${this.customTag}]</span> ${name}`;
-        }
 
         if (this.isAdmin()) {
             name = `<span style="color: #FF0000; font-weight: bold;">[ADM]</span> ${name}`;
@@ -1834,12 +1911,16 @@ export default class Player extends Character {
         withExperience = false,
         withMana = false
     ): PlayerData {
-        let data = super.serialize() as PlayerData & { cash?: number; customTag?: string; xpBoostUntil?: number; isPriority?: boolean };
+        let data = super.serialize() as PlayerData & {
+            cash?: number;
+            customTag?: string;
+            xpBoostUntil?: number;
+            isPriority?: boolean;
+        };
 
         data.name = Utils.formatName(this.username || this.name);
-        if (this.isAdmin() && !data.name.startsWith('[ADM]')) {
-            data.name = `[ADM] ${data.name}`;
-        }
+        if (this.isAdmin() && !data.name.startsWith('[ADM]')) data.name = `[ADM] ${data.name}`;
+
         data.rank = this.rank;
         data.level = this.skills.getCombatLevel();
         data.hitPoints = this.hitPoints.getHitPoints();

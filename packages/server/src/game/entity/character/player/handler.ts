@@ -64,7 +64,6 @@ export default class Handler {
 
         // Loading callbacks
         this.player.equipment.onLoaded(this.handleEquipment.bind(this));
-        this.player.inventory.onLoaded(this.handleInventory.bind(this));
         this.player.bank.onLoaded(this.handleBank.bind(this));
         this.player.quests.onLoaded(this.handleQuests.bind(this));
         this.player.achievements.onLoaded(this.handleAchievements.bind(this));
@@ -493,11 +492,7 @@ export default class Handler {
         this.player.send(new TradePacketPacket(Opcodes.Trade.Accept, { message }));
     }
 
-    /**
-     * Callback for when the inventory is loaded. Relay message to the client.
-     */
-
-    private handleInventory(): void {
+    public syncInventory(): void {
         // Send Batch packet to the client.
         this.player.send(
             new ContainerPacket(Opcodes.Container.Batch, {

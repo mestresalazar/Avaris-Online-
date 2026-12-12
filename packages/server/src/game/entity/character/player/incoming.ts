@@ -162,7 +162,8 @@ export default class Incoming {
     private handleHandshake(data: HandshakePacket): void {
         // Reject if the client is not on the right version.
         log.info(`[HANDSHAKE CHECK] client gVer=${data.gVer} | server gver=${config.gver}`);
-        const expectedVer = config.gver || '0.5.5-beta'; if (data.gVer !== expectedVer) return this.connection.reject('updated');
+        let expectedVer = config.gver || '0.5.5-beta';
+        if (data.gVer !== expectedVer) return this.connection.reject('updated');
 
         // Used to prevent the client from sending any packets before the handshake is complete.
         this.completedHandshake = true;
@@ -212,6 +213,7 @@ export default class Incoming {
             // Proceed directly to login with default player data if skip database is present.
             if (config.skipDatabase) {
                 this.player.load(Creator.serialize(this.player));
+                if (opcode === Opcodes.Login.Register) this.player.giveStarterItems();
                 return;
             }
         }
@@ -240,6 +242,7 @@ export default class Incoming {
                 this.player.username = `guest${Utils.counter++}`; // Generate a random guest username.
 
                 this.player.load(Creator.serialize(this.player));
+                this.player.giveStarterItems();
                 return;
             }
         }
@@ -253,6 +256,7 @@ export default class Incoming {
         this.player.handler.startUpdateInterval();
 
         this.player.ready = true;
+        this.player.flushStarterItems();
 
         this.player.updateRegion();
         this.player.updateEntities();

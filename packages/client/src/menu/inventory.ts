@@ -89,9 +89,7 @@ export default class Inventory extends Menu {
 
         let totalGold = 0;
         this.forEachSlot((_index, slot) => {
-            if (slot.dataset.key === 'gold') {
-                totalGold += slot.count || 0;
-            }
+            if (slot.dataset.key === 'gold') totalGold += slot.count || 0;
         });
 
         this.goldCount.textContent = totalGold.toLocaleString('en-US');
@@ -128,6 +126,15 @@ export default class Inventory extends Menu {
      */
 
     public override batch(slots: SlotData[]): void {
+        this.forEachSlot((index) => {
+            this.setSlot({
+                index,
+                key: '',
+                count: 0,
+                enchantments: {}
+            });
+        });
+
         for (let slot of slots) {
             if (!slot.key) continue;
 
