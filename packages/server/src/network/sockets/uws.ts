@@ -49,7 +49,12 @@ export default class UWS extends WebSocketBase {
             if (request.url === '/health') {
                 response.writeHead(200, { 'Content-Type': 'application/json' });
                 return response.end(
-                    JSON.stringify({ status: 'ok', service: 'avaris-game-server', ws: true })
+                    JSON.stringify({
+                        status: 'ok',
+                        service: 'avaris-game-server',
+                        ws: true,
+                        renderCommit: process.env.RENDER_GIT_COMMIT || 'unknown'
+                    })
                 );
             }
 

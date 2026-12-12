@@ -600,7 +600,9 @@ export default class Player extends Character {
 
         this.entities.addPlayer(this);
 
-        this.send(new WelcomePacket(this.serialize(false, true, true)));
+        let welcome = new WelcomePacket(this.serialize(false, true, true));
+        if (this.isGuest) this.connection.send([welcome.serialize()]);
+        else this.send(welcome);
     }
 
     /**
