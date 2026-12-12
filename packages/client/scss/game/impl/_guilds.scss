@@ -102,6 +102,21 @@
     align-items: center;
 }
 
+#guild-invitation:not([hidden]),
+#guild-invite-row:not([hidden]) {
+    display: flex;
+    gap: 0.5em;
+    align-items: center;
+}
+
+#guild-invitation:not([hidden]) {
+    flex-direction: column;
+}
+
+#guild-invite-name {
+    min-width: 0;
+}
+
 .title-decoration {
     @include sprite.sheet(
         $image: 'guilds/frames',

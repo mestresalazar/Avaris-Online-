@@ -5,7 +5,7 @@ import config from '@kaetram/common/config';
 import type Player from '@kaetram/server/src/game/entity/character/player/player';
 import type { Collection, Db } from 'mongodb';
 import type { Modules } from '@kaetram/common/network';
-import type { GuildData } from '@kaetram/common/network/impl/guild';
+import type { GuildData, Member } from '@kaetram/common/network/impl/guild';
 import type { SerializedEffects } from '@kaetram/common/types/status';
 
 // Used for password reset
@@ -182,23 +182,78 @@ export default class Creator {
     /**
      * Saves the guild to the guild collection.
      * @param guild Contains the data about the guild we are saving.
-     * @param callback The callback function to execute after saving.
      */
 
-    public saveGuild(guild: GuildData, callback?: () => void): void {
-        let collection = this.database.collection('guilds');
+    public async saveGuild(guild: GuildData): Promise<void> {
+        await this.database.collection<GuildData>('guilds').insertOne(guild);
+    }
 
-        collection
-            .updateOne({ identifier: guild.identifier }, { $set: guild }, { upsert: true })
-            .then((result) => {
-                if (!result) log.error(`Unable to save guild ${guild.name}.`);
+    public async addGuildMember(
+        identifier: string,
+        owner: string,
+        member: Member,
+        maximum: number
+    ): Promise<GuildData | null> {
+        return this.database.collection<GuildData>('guilds').findOneAndUpdate(
+            {
+                identifier,
+                owner,
+                'members.username': { $ne: member.username },
+                [`members.${maximum - 1}`]: { $exists: false }
+            },
+            { $push: { members: member } },
+            { returnDocument: 'after', includeResultMetadata: false }
+        );
+    }
 
-                callback?.();
-            })
-            .catch((error) => {
-                log.error(`An error occurred while saving guild ${guild.name}.`);
-                log.error(error);
-            });
+    public async removeGuildMember(
+        identifier: string,
+        username: string,
+        owner: string
+    ): Promise<GuildData | null> {
+        return this.database
+            .collection<GuildData>('guilds')
+            .findOneAndUpdate(
+                { identifier, owner, 'members.username': username },
+                { $pull: { members: { username } } },
+                { returnDocument: 'after', includeResultMetadata: false }
+            );
+    }
+
+    public async updateGuildRank(
+        identifier: string,
+        actor: Member,
+        member: Member,
+        rank: Modules.GuildRank
+    ): Promise<GuildData | null> {
+        return this.database.collection<GuildData>('guilds').findOneAndUpdate(
+            {
+                identifier,
+                $and: [
+                    { members: { $elemMatch: { username: actor.username, rank: actor.rank } } },
+                    { members: { $elemMatch: { username: member.username, rank: member.rank } } }
+                ]
+            },
+            { $set: { 'members.$[member].rank': rank } },
+            {
+                arrayFilters: [{ 'member.username': member.username }],
+                returnDocument: 'after',
+                includeResultMetadata: false
+            }
+        );
+    }
+
+    public async incrementGuildExperience(
+        identifier: string,
+        experience: number
+    ): Promise<GuildData | null> {
+        return this.database
+            .collection<GuildData>('guilds')
+            .findOneAndUpdate(
+                { identifier },
+                { $inc: { experience } },
+                { returnDocument: 'after', includeResultMetadata: false }
+            );
     }
 
     /**

@@ -193,6 +193,8 @@ export default abstract class Character extends Entity {
 
     private handleAoE(damage: number, attacker?: Character, range = 1): void {
         this.forEachNearbyCharacter((character: Character) => {
+            if (attacker?.isGuildAlly(character)) return;
+
             let distance = this.getDistance(character) + 1,
                 hit = new Hit(
                     Modules.Hits.Normal,
@@ -393,6 +395,7 @@ export default abstract class Character extends Entity {
     public hit(damage: number, attacker?: Character, aoe = 0, isThorns = false): void {
         // Stop hitting if entity is dead.
         if (this.isDead() || this.status.has(Modules.Effects.Invincible)) return;
+        if (attacker?.isGuildAlly(this)) return;
 
         // Add an entry to the damage table.
         if (attacker?.isPlayer()) this.addToDamageTable(attacker, damage);
@@ -892,6 +895,7 @@ export default abstract class Character extends Entity {
 
         // If either of the entities are not players, we don't want to handle this.
         if (!this.isPlayer() || !target.isPlayer()) return false;
+        if (this.isGuildAlly(target)) return false;
 
         // Prevent cheaters from being targeted by other players.
         if (target.isCheater()) {
@@ -927,6 +931,10 @@ export default abstract class Character extends Entity {
         if (!this.pvp && !target.pvp) return false;
 
         return true;
+    }
+
+    public isGuildAlly(target: Character): boolean {
+        return this.isPlayer() && target.isPlayer() && !!this.guild && this.guild === target.guild;
     }
 
     /**

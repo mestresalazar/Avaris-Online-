@@ -1135,10 +1135,22 @@ export default class Renderer {
         if (entity.nameColour) colour = entity.nameColour;
 
         // Draw the name if we're drawing names.
-        if (drawNames) this.drawText(entity.name, x, nameY, true, true, colour);
+        if (drawNames) {
+            let nameColour =
+                entity.isPlayer() &&
+                entity.instance !== this.game.player.instance &&
+                !!entity.guildId &&
+                entity.guildId === this.game.player.guildId
+                    ? '#00ff00'
+                    : colour;
+            this.drawText(entity.name, x, nameY, true, true, nameColour);
+        }
 
         // Draw the level if we're drawing levels.
         if (drawLevels && entity.level) this.drawText(levelText, x, levelY, true, true, colour);
+
+        if (drawNames && entity.isPlayer() && entity.guildName)
+            this.drawText(`[${entity.guildName}]`, x, levelY + 10, true, true, 'white');
     }
 
     /**
@@ -1171,6 +1183,16 @@ export default class Renderer {
                 true,
                 false,
                 'rgba(252,218,92, 1)'
+            );
+
+        if (this.drawNames && entity.guildName)
+            this.drawText(
+                `[${entity.guildName}]`,
+                this.camera.borderOffsetWidth / 2 + 8 * this.camera.zoomFactor,
+                this.camera.borderOffsetHeight / 2,
+                true,
+                false,
+                'white'
             );
     }
 

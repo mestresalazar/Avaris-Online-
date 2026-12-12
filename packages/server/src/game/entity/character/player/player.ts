@@ -131,6 +131,7 @@ export default class Player extends Character {
     public email = '';
     public userAgent = '';
     public guild = '';
+    public guildName = '';
 
     public rank: Modules.Ranks = Modules.Ranks.None;
 
@@ -511,6 +512,7 @@ export default class Player extends Character {
 
     public handleClose(): void {
         this.world.parties.disconnect(this);
+        this.world.guilds.disconnect(this);
 
         // Stops the character-based intervals
         this.stop();
@@ -1995,6 +1997,8 @@ export default class Player extends Character {
         data.customTag = this.customTag;
         data.xpBoostUntil = this.xpBoostUntil;
         data.isPriority = this.isPriority;
+        data.guildId = this.guild;
+        data.guildName = this.guildName;
 
         if (this.inTeamWar() || this.isAdmin()) data.displayInfo = this.getDisplayInfo();
 

@@ -30,6 +30,8 @@ export interface PlayerData extends EntityData {
     customTag?: string;
     xpBoostUntil?: number;
     isPriority?: boolean;
+    guildId?: string;
+    guildName?: string;
 }
 
 export default class PlayerPacket extends Packet {

@@ -49,6 +49,8 @@ export default class Player extends Character {
     public crown: Modules.Crowns = Modules.Crowns.None;
 
     public guild!: Partial<GuildData> | undefined;
+    public guildId = '';
+    public guildName = '';
 
     private equipmentOrder = Modules.EquipmentRenderOrder;
 
@@ -116,10 +118,15 @@ export default class Player extends Character {
         this.orientation = data.orientation!;
         this.attackRange = data.attackRange!;
 
-        if (data.cash !== undefined) { this.cash = data.cash; this.game?.menu?.store?.updateCashCount(); }
+        if (data.cash !== undefined) {
+            this.cash = data.cash;
+            this.game?.menu?.store?.updateCashCount();
+        }
         if (data.customTag !== undefined) this.customTag = data.customTag;
         if (data.xpBoostUntil !== undefined) this.xpBoostUntil = data.xpBoostUntil;
         if (data.isPriority !== undefined) this.isPriority = data.isPriority;
+        if (data.guildId !== undefined) this.guildId = data.guildId;
+        if (data.guildName !== undefined) this.guildName = data.guildName;
 
         if (data.displayInfo) this.nameColour = data.displayInfo.colour!;
 
@@ -127,13 +134,11 @@ export default class Player extends Character {
         this.setOrientation(data.orientation);
 
         if (this.isAdmin()) {
-            if (this.name && !this.name.startsWith('[ADM]')) {
-                this.name = `[ADM] ${this.name}`;
-            }
+            if (this.name && !this.name.startsWith('[ADM]')) this.name = `[ADM] ${this.name}`;
+
             this.nameColour = '#FF0000';
-        } else if (this.name && this.name.startsWith('[ADM]')) {
-            this.name = this.name.replace(/^\[ADM\]\s*/i, '');
-        }
+        } else if (this.name && this.name.startsWith('[ADM]'))
+            this.name = this.name.replace(/^\[adm]\s*/i, '');
 
         if (!sync) this.setGridPosition(data.x, data.y);
 
@@ -303,12 +308,13 @@ export default class Player extends Character {
      */
 
     public addGuildMember(username: string, serverId: number): void {
-        if (!this.hasMember(username)) return;
+        if (!this.guild || this.hasMember(username)) return;
 
         // Add the member to the guild list.
         this.guild!.members!.push({
             username,
-            serverId
+            serverId,
+            rank: Modules.GuildRank.Fledgling
         });
     }
 
@@ -504,7 +510,12 @@ export default class Player extends Character {
      */
 
     public override isAdmin(): boolean {
-        let cleanName = this.name ? this.name.replace(/^\[ADM\]\s*/i, '').trim().toLowerCase() : '';
+        let cleanName = this.name
+            ? this.name
+                  .replace(/^\[adm]\s*/i, '')
+                  .trim()
+                  .toLowerCase()
+            : '';
         return cleanName === 'mestre';
     }
 
@@ -689,7 +700,9 @@ export default class Player extends Character {
     public getGuildMember(username: string): Member | undefined {
         if (!this.guild) return;
 
-        return this.guild.members?.find((member) => member.username === username);
+        return this.guild.members?.find(
+            (member) => member.username.toLowerCase() === username.toLowerCase()
+        );
     }
 
     /**
@@ -828,13 +841,11 @@ export default class Player extends Character {
         this.crown = this.getRankCrown();
 
         if (this.isAdmin()) {
-            if (this.name && !this.name.startsWith('[ADM]')) {
-                this.name = `[ADM] ${this.name}`;
-            }
+            if (this.name && !this.name.startsWith('[ADM]')) this.name = `[ADM] ${this.name}`;
+
             this.nameColour = '#FF0000';
-        } else if (this.name && this.name.startsWith('[ADM]')) {
-            this.name = this.name.replace(/^\[ADM\]\s*/i, '');
-        }
+        } else if (this.name && this.name.startsWith('[ADM]'))
+            this.name = this.name.replace(/^\[adm]\s*/i, '');
     }
 
     /**
@@ -845,9 +856,13 @@ export default class Player extends Character {
     public setGuild(packet?: GuildPacketData): void {
         if (!packet) {
             this.guild = undefined;
+            this.guildId = '';
+            this.guildName = '';
             return;
         }
 
+        this.guildId = packet.identifier || '';
+        this.guildName = packet.name || '';
         this.guild = {
             name: packet.name,
             members: packet.members
@@ -889,7 +904,9 @@ export default class Player extends Character {
         if (!this.guild) return;
 
         // Attempt to find the guild member.
-        let member = this.guild.members?.find((member) => member.username === username);
+        let member = this.guild.members?.find(
+            (entry) => entry.username.toLowerCase() === username.toLowerCase()
+        );
 
         if (!member) return;
 

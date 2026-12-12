@@ -651,26 +651,43 @@ export default class Incoming {
     private handleGuild(packet: GuildPacket): void {
         switch (packet.opcode) {
             case Opcodes.Guild.Create: {
-                this.world.guilds.create(
-                    this.player,
-                    packet.name!,
-                    packet.colour!,
-                    packet.outline!,
-                    packet.outlineColour!,
-                    packet.crest!
+                this.runGuildOperation(
+                    this.world.guilds.create(
+                        this.player,
+                        packet.name!,
+                        packet.colour!,
+                        packet.outline!,
+                        packet.outlineColour!,
+                        packet.crest!
+                    )
                 );
 
                 break;
             }
 
             case Opcodes.Guild.Join: {
-                this.world.guilds.join(this.player, packet.identifier!);
+                this.runGuildOperation(this.world.guilds.join(this.player, packet.identifier!));
 
                 break;
             }
 
+            case Opcodes.Guild.Invite: {
+                this.runGuildOperation(this.world.guilds.invite(this.player, packet.username!));
+                break;
+            }
+
+            case Opcodes.Guild.Accept: {
+                this.runGuildOperation(this.world.guilds.accept(this.player));
+                break;
+            }
+
+            case Opcodes.Guild.Decline: {
+                this.runGuildOperation(this.world.guilds.decline(this.player));
+                break;
+            }
+
             case Opcodes.Guild.Leave: {
-                this.world.guilds.leave(this.player);
+                this.runGuildOperation(this.world.guilds.leave(this.player));
 
                 break;
             }
@@ -682,29 +699,36 @@ export default class Incoming {
             }
 
             case Opcodes.Guild.Chat: {
-                this.world.guilds.chat(this.player, packet.message!);
+                this.runGuildOperation(this.world.guilds.chat(this.player, packet.message!));
 
                 break;
             }
 
             case Opcodes.Guild.Promote: {
-                this.world.guilds.promote(this.player, packet.username!);
+                this.runGuildOperation(this.world.guilds.promote(this.player, packet.username!));
 
                 break;
             }
 
             case Opcodes.Guild.Demote: {
-                this.world.guilds.demote(this.player, packet.username!);
+                this.runGuildOperation(this.world.guilds.demote(this.player, packet.username!));
 
                 break;
             }
 
             case Opcodes.Guild.Kick: {
-                this.world.guilds.kick(this.player, packet.username!);
+                this.runGuildOperation(this.world.guilds.kick(this.player, packet.username!));
 
                 break;
             }
         }
+    }
+
+    private runGuildOperation(operation: Promise<void>): void {
+        operation.catch((error: unknown) => {
+            log.error(error);
+            this.player.notify('Não foi possível concluir a operação da guilda.');
+        });
     }
 
     /**

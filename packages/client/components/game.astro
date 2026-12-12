@@ -920,6 +920,14 @@
 
                 <div class="title-decoration">Guilds</div>
 
+                <div id="guild-invitation" hidden>
+                    <span id="guild-invitation-text"></span>
+                    <div class="button-row">
+                        <div id="guild-accept" class="element-button">Accept</div>
+                        <div id="guild-decline" class="element-button element-button-red">Decline</div>
+                    </div>
+                </div>
+
                 <div id="guilds-list" class="slice-inner-container">
                     <p id="guilds-info" class="stroke">There are no guilds available...</p>
                     <ul></ul>
@@ -970,6 +978,12 @@
                     </div>
 
                     <div id="guilds-name" class="title-decoration"></div>
+                </div>
+
+                <div id="guild-invite-row">
+                    <input id="guild-invite-name" type="text" maxlength="16" autocomplete="off"
+                        placeholder="Player name" class="slice-input stroke" />
+                    <div id="guild-invite-button" class="element-button stroke">Invite</div>
                 </div>
 
                 <div id="member-list-container" class="slice-inner-container">

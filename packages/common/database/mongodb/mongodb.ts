@@ -12,6 +12,7 @@ import type Player from '@kaetram/server/src/game/entity/character/player/player
 import type { Db } from 'mongodb';
 import type { Modules } from '@kaetram/common/network';
 import type { PlayerInfo, ResetToken } from './creator';
+import type { GuildData } from '@kaetram/common/network/impl/guild';
 import type {
     MobAggregate,
     PvpAggregate,
@@ -193,12 +194,12 @@ export default class MongoDB {
      * @param identifier The identifier of the guild to remove.
      */
 
-    public deleteGuild(identifier: string): void {
-        if (!this.hasDatabase()) return;
+    public async deleteGuild(identifier: string, owner: string): Promise<GuildData | null> {
+        if (!this.hasDatabase()) throw new Error('Database is unavailable.');
 
-        let collection = this.database.collection('guilds');
-
-        collection.deleteOne({ identifier });
+        return this.database
+            .collection<GuildData>('guilds')
+            .findOneAndDelete({ identifier, owner }, { includeResultMetadata: false });
     }
 
     /**

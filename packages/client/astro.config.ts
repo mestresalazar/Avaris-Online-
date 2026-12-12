@@ -115,7 +115,12 @@ if (import.meta.env.PROD)
         }),
         partytown({ config: { debug: false } }),
         robotsTxt({ host: true }),
-        compress({ Logger: 1, Image: false }),
+        compress({
+            Logger: 1,
+            Image: false,
+            // Vite already minifies these ES modules, which can contain top-level await.
+            Exclude: (file: string) => /[/\\]_astro[/\\]hoisted\.[^/\\]+\.js$/.test(file)
+        }),
         compressor({ gzip: true, brotli: true })
     );
 

@@ -179,8 +179,10 @@ export default class Skills extends Menu {
         // Update the details of the skill.
         details.innerHTML = `
             <span><strong>Level:</strong> ${skill.level}</span>
-            <span><strong>Exp:</strong> ${skill.experience}</span>
-            <span><strong>Next Exp:</strong> ${skill.nextExperience}</span>
+            <span><strong>Exp:</strong> ${Math.round(skill.experience).toLocaleString()}</span>
+            <span><strong>Next Exp:</strong> ${Math.round(
+                skill.nextExperience
+            ).toLocaleString()}</span>
             <span><strong>Percent:</strong> ${(skill.percentage * 100).toFixed(3)}%</span>
         `;
 

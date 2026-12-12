@@ -30,6 +30,10 @@ export default class Guilds extends Menu {
     private bannerColours: HTMLUListElement = document.querySelector('#banner-colours')!;
 
     private nameInput: HTMLInputElement = document.querySelector('#guilds-name-input')!;
+    private inviteInput: HTMLInputElement = document.querySelector('#guild-invite-name')!;
+    private inviteRow: HTMLElement = document.querySelector('#guild-invite-row')!;
+    private invitation: HTMLElement = document.querySelector('#guild-invitation')!;
+    private invitationText: HTMLElement = document.querySelector('#guild-invitation-text')!;
 
     // Decorations for the guild interface banner (updated during creation or when guild data is received).
     private bannerColour: Modules.BannerColour = Modules.BannerColour.Grey;
@@ -109,6 +113,22 @@ export default class Guilds extends Menu {
         this.memberPromote.addEventListener('click', this.handlePromote.bind(this));
         this.memberDemote.addEventListener('click', this.handleDemote.bind(this));
         this.memberKick.addEventListener('click', this.handleKick.bind(this));
+        document.querySelector('#guild-invite-button')!.addEventListener('click', () =>
+            this.game.socket.send(Packets.Guild, {
+                opcode: Opcodes.Guild.Invite,
+                username: this.inviteInput.value.trim()
+            })
+        );
+        document
+            .querySelector('#guild-accept')!
+            .addEventListener('click', () =>
+                this.game.socket.send(Packets.Guild, { opcode: Opcodes.Guild.Accept })
+            );
+        document
+            .querySelector('#guild-decline')!
+            .addEventListener('click', () =>
+                this.game.socket.send(Packets.Guild, { opcode: Opcodes.Guild.Decline })
+            );
 
         this.loadSidebar();
         this.loadDecorations();
@@ -125,6 +145,18 @@ export default class Guilds extends Menu {
 
     public handle(opcode: Opcodes.Guild, info: GuildPacketData): void {
         switch (opcode) {
+            case Opcodes.Guild.Invite: {
+                this.invitationText.textContent = `${info.username} invited you to ${info.name}.`;
+                this.invitation.hidden = false;
+                if (!this.isVisible()) this.show();
+                return;
+            }
+
+            case Opcodes.Guild.Decline: {
+                this.invitation.hidden = true;
+                return;
+            }
+
             case Opcodes.Guild.Join: {
                 return this.handleMemberJoin(info.username!, info.serverId!);
             }
@@ -134,7 +166,7 @@ export default class Guilds extends Menu {
             }
 
             case Opcodes.Guild.Leave: {
-                if (info?.username && info.username !== this.getUsername()) {
+                if (info?.username && info.username.toLowerCase() !== this.getUsername()) {
                     this.game.player.removeGuildMember(info.username!);
 
                     return this.handleMemberLeave(info.username);
@@ -305,6 +337,7 @@ export default class Guilds extends Menu {
      */
 
     private handleConnect(info: GuildPacketData): void {
+        this.invitation.hidden = true;
         // Clear the error message.
         this.setError();
 
@@ -335,12 +368,14 @@ export default class Guilds extends Menu {
 
         name.className = 'stroke';
 
-        name.innerHTML = info.name || 'Unknown';
+        name.textContent = info.name || 'Unknown';
 
         this.guildName.append(name);
 
         // Update the leave button to disband if we're the leader.
-        if (this.getUsername() === info.owner) this.leaveButton.innerHTML = 'Disband';
+        let isOwner = this.getUsername() === info.owner?.toLowerCase();
+        this.leaveButton.textContent = isOwner ? 'Disband' : 'Leave';
+        this.inviteRow.hidden = !isOwner;
 
         // Update the guild members list.
         for (let member of info.members!)
@@ -357,7 +392,7 @@ export default class Guilds extends Menu {
 
     private handleMemberJoin(username: string, serverId = -1): void {
         // Ignore if we're the one joining.
-        if (username === this.getUsername()) return;
+        if (username.toLowerCase() === this.getUsername()) return;
 
         this.createElement(this.memberList, Modules.GuildRank.Fledgling, username);
 
@@ -422,14 +457,14 @@ export default class Guilds extends Menu {
 
     private handleChat(packet: GuildPacketData): void {
         // Ignore invalid packets (shouldn't happen).
-        if (!packet.username || !packet.serverId) return;
+        if (!packet.username || packet.serverId === undefined || !packet.message) return;
 
         // Format the source of the message.
         let source = `[W${packet.serverId}] ${Util.formatName(packet.username)}`,
             element = document.createElement('p');
 
         // Add the message to the chat log.
-        element.innerHTML = `${source} » ${packet.message}`;
+        element.textContent = `${source} » ${packet.message}`;
 
         this.chatLog.append(element);
     }
@@ -775,7 +810,7 @@ export default class Guilds extends Menu {
         imageElement.className = 'slot-image';
 
         // Set the name of the element, format it if it's a player name.
-        nameElement.innerHTML = isGuild ? name : Util.formatName(name, 14);
+        nameElement.textContent = isGuild ? name : Util.formatName(name, 14);
 
         // Add the image element first.
         element.append(imageElement);
@@ -791,14 +826,6 @@ export default class Guilds extends Menu {
 
                 element.append(nameElement, countElement);
             }
-
-            // Event listener to handle the guild selection.
-            element.addEventListener('click', () =>
-                this.game.socket.send(Packets.Guild, {
-                    opcode: Opcodes.Guild.Join,
-                    identifier: name.toLowerCase()
-                })
-            );
         } // Case for when we are dealing with members within a guild.
         else {
             // Handle the image element for when we are in a guild.
@@ -807,14 +834,16 @@ export default class Guilds extends Menu {
             element.append(nameElement);
 
             let serverElement = document.createElement('span'),
-                isPlayer = this.getUsername() === element.dataset.name,
+                isPlayer = this.getUsername() === element.dataset.name?.toLowerCase(),
                 playerMember = this.game.player.getGuildMember(this.getUsername()),
                 otherMember = this.game.player.getGuildMember(name),
                 lowerRank = (otherMember?.rank || 0) > (playerMember?.rank || 0);
 
             serverElement.className = `server ${isPlayer ? 'text-green' : 'text-red'}`;
 
-            serverElement.innerHTML = isPlayer ? `Avaris Online ${this.game.player.serverId}` : 'Offline';
+            serverElement.innerHTML = isPlayer
+                ? `Avaris Online ${this.game.player.serverId}`
+                : 'Offline';
 
             element.append(serverElement);
 
@@ -894,7 +923,7 @@ export default class Guilds extends Menu {
      */
 
     private getUsername(): string {
-        return this.game.player.name.toLowerCase();
+        return this.game.player.name.replace(/^\[adm]\s*/i, '').toLowerCase();
     }
 
     /**

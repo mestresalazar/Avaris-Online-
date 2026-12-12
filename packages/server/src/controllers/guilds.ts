@@ -1,7 +1,7 @@
 import log from '@kaetram/common/util/log';
 import config from '@kaetram/common/config';
 import { Modules, Opcodes } from '@kaetram/common/network';
-import { GuildPacket } from '@kaetram/common/network/impl';
+import { GuildPacket, SyncPacket } from '@kaetram/common/network/impl';
 
 import type World from '../game/world';
 import type Player from '../game/entity/character/player/player';
@@ -11,6 +11,10 @@ import type { GuildPacketData } from '@kaetram/common/types/messages/outgoing';
 
 export default class Guilds {
     private database: MongoDB;
+    private invitations = new Map<Player, { identifier: string; inviter: string }>();
+    private creatingNames = new Set<string>();
+    private creatingPlayers = new Set<Player>();
+    private joiningPlayers = new Set<Player>();
 
     public constructor(private world: World) {
         this.database = world.database;
@@ -31,6 +35,10 @@ export default class Guilds {
         outlineColour: Modules.BannerColour,
         crest: Modules.BannerCrests
     ): Promise<void> {
+        if (typeof name !== 'string' || name.trim().length < 3 || name.trim().length > 16)
+            return player.guildNotify('O nome da guilda deve ter entre 3 e 16 caracteres.');
+        name = name.trim();
+
         // Ensure the player isn't already in a guild.
         if (player.guild) return player.notify('guilds:ALREADY_IN_GUILD');
 
@@ -50,14 +58,37 @@ export default class Guilds {
          * we allow players to have guilds with capital letters in their name.
          */
 
-        let identifier = name.toLowerCase(),
-            guild = await this.database.loader.loadGuild(identifier);
+        let identifier = name.toLowerCase();
+        if (
+            this.creatingNames.has(identifier) ||
+            this.creatingPlayers.has(player) ||
+            this.joiningPlayers.has(player)
+        )
+            return player.guildNotify('A criação da guilda já está em andamento.');
+
+        this.creatingNames.add(identifier);
+        this.creatingPlayers.add(player);
+        try {
+            await this.createGuild(player, name, identifier, banner, outline, outlineColour, crest);
+        } finally {
+            this.creatingNames.delete(identifier);
+            this.creatingPlayers.delete(player);
+        }
+    }
+
+    private async createGuild(
+        player: Player,
+        name: string,
+        identifier: string,
+        banner: Modules.BannerColour,
+        outline: Modules.BannerOutline,
+        outlineColour: Modules.BannerColour,
+        crest: Modules.BannerCrests
+    ): Promise<void> {
+        let guild = await this.database.loader.loadGuild(identifier);
 
         // Ensure a guild doesn't already exist with that name.
         if (guild) return player.guildNotify('A guild with that name already exists.');
-
-        // Remove the gold from the player's inventory.
-        player.inventory.removeItem('gold', 30_000);
 
         let data: GuildData = {
             identifier,
@@ -81,23 +112,22 @@ export default class Guilds {
             }
         };
 
-        this.database.creator.saveGuild(data);
-
-        // Send the join packet to the player.
+        await this.database.creator.saveGuild(data);
+        player.inventory.removeItem('gold', 30_000);
+        player.guild = identifier;
+        player.guildName = name;
+        player.save();
+        this.updateAppearance(player);
         player.send(
             new GuildPacket(Opcodes.Guild.Login, {
+                identifier,
                 name,
                 owner: player.username,
                 members: data.members,
                 decoration: data.decoration
             })
         );
-
-        // Assign the guild identifier to the player.
-        player.guild = identifier;
-
-        // Save the player
-        player.save();
+        this.announce(data.members, `${player.username} criou a guilda e é o líder.`);
     }
 
     /**
@@ -117,18 +147,28 @@ export default class Guilds {
         if (!guild) {
             // Erase the guild identifier from the player.
             player.guild = '';
+            player.guildName = '';
+            player.save();
+            this.updateAppearance(player);
             return;
         }
 
         // Remove the player if they are not in the guild.
         if (!guild.members.some((member) => member.username === player.username)) {
             player.guild = '';
+            player.guildName = '';
+            player.save();
+            this.updateAppearance(player);
             return;
         }
+
+        player.guildName = guild.name;
+        this.updateAppearance(player);
 
         // Send the join packet to the player.
         player.send(
             new GuildPacket(Opcodes.Guild.Login, {
+                identifier,
                 name: guild.name,
                 owner: guild.owner,
                 members: guild.members,
@@ -148,9 +188,25 @@ export default class Guilds {
      */
 
     public async join(player: Player, identifier: string): Promise<void> {
+        if (this.creatingPlayers.has(player) || this.joiningPlayers.has(player))
+            return player.notify('Uma operação de guilda já está em andamento.');
+
+        this.joiningPlayers.add(player);
+        try {
+            await this.joinInvited(player, identifier);
+        } finally {
+            this.joiningPlayers.delete(player);
+        }
+    }
+
+    private async joinInvited(player: Player, identifier: string): Promise<void> {
         if (player.isGuest) return player.notify('guilds:NOT_ALLOWED_GUESTS_JOIN');
 
         if (player.guild) return player.notify('guilds:ALREADY_IN_GUILD');
+
+        let invitation = this.invitations.get(player);
+        if (!invitation || invitation.identifier !== identifier)
+            return player.notify('É necessário aceitar um convite para entrar na guilda.');
 
         // Attempt to grab the guild from the database.
         let guild = await this.database.loader.loadGuild(identifier);
@@ -164,44 +220,126 @@ export default class Guilds {
             );
         }
 
+        if (invitation.inviter !== guild.owner) {
+            this.invitations.delete(player);
+            return player.notify('Este convite de guilda não está mais disponível.');
+        }
+
+        if (this.invitations.get(player) !== invitation || player.guild)
+            return player.notify('Este convite de guilda não está mais disponível.');
+
         // Ensure the guild isn't full.
         if (guild.members.length >= Modules.Constants.MAX_GUILD_MEMBERS)
             return player.notify('guilds:GUILD_FULL');
 
-        // Append the player to the guild's member list.
-        guild.members.push({
-            username: player.username,
-            rank: Modules.GuildRank.Fledgling,
-            joinDate: Date.now()
-        });
-
-        // Save the guild to the database.
-        this.database.creator.saveGuild(guild, () => {
-            // Set the guild identifier on the player.
-            player.guild = identifier;
-
-            // Save the player.
-            player.save();
-
-            // Connect the player to the guild.
-            this.connect(player, identifier);
-
-            // Send the join packet to the player.
-            player.send(
-                new GuildPacket(Opcodes.Guild.Login, {
-                    name: guild!.name,
-                    owner: guild!.owner,
-                    members: guild!.members,
-                    decoration: guild!.decoration
-                })
-            );
-
-            // Sync to all the members in the guild.
-            this.synchronize(guild!.members, Opcodes.Guild.Join, {
+        this.invitations.delete(player);
+        let updated = await this.database.creator.addGuildMember(
+            identifier,
+            guild.owner,
+            {
                 username: player.username,
-                serverId: config.serverId
-            });
+                rank: Modules.GuildRank.Fledgling,
+                joinDate: Date.now()
+            },
+            Modules.Constants.MAX_GUILD_MEMBERS
+        );
+        if (!updated)
+            return player.notify('Não foi possível entrar na guilda; peça outro convite.');
+
+        player.guild = identifier;
+        player.guildName = updated.name;
+        this.updateAppearance(player);
+        player.save();
+        player.send(
+            new GuildPacket(Opcodes.Guild.Login, {
+                identifier,
+                name: updated.name,
+                owner: updated.owner,
+                members: updated.members,
+                decoration: updated.decoration
+            })
+        );
+        this.synchronize(updated.members, Opcodes.Guild.Join, {
+            username: player.username,
+            serverId: config.serverId
         });
+        this.updateStatus(player, updated.members);
+        this.announce(updated.members, `${player.username} entrou na guilda.`);
+    }
+
+    public async invite(player: Player, username: string): Promise<void> {
+        if (!player.guild || typeof username !== 'string' || !username.trim())
+            return player.notify('Informe o nome do jogador.');
+
+        let guild = await this.database.loader.loadGuild(player.guild),
+            target = this.world.getPlayerByName(username.trim());
+
+        if (!guild || guild.owner !== player.username) return player.notify('guilds:NO_PERMISSION');
+        if (guild.members.length >= Modules.Constants.MAX_GUILD_MEMBERS)
+            return player.notify('guilds:GUILD_FULL');
+
+        if (target) return this.receiveInvite(target, guild.identifier, player.username);
+        if (!config.hubEnabled) return player.notify('Jogador não encontrado.');
+
+        this.world.client.relay(
+            username.trim(),
+            new GuildPacket(Opcodes.Guild.Invite, {
+                identifier: guild.identifier,
+                username: player.username
+            })
+        );
+        player.notify('Convite encaminhado ao hub; a entrega não está confirmada.');
+    }
+
+    public async receiveInvite(target: Player, identifier: string, inviter: string): Promise<void> {
+        let guild = await this.database.loader.loadGuild(identifier);
+        if (!target.ready || target.connection.closed)
+            return log.warning(`Cannot deliver a guild invitation to ${target.username}.`);
+        if (!guild || guild.owner !== inviter)
+            return target.notify('Este convite de guilda não está mais disponível.');
+        if (target.isGuest || target.guild || this.invitations.has(target)) {
+            target.notify('Não foi possível receber o convite de guilda.');
+            return;
+        }
+        if (guild.members.length >= Modules.Constants.MAX_GUILD_MEMBERS) {
+            target.notify('guilds:GUILD_FULL');
+            return;
+        }
+
+        this.invitations.set(target, { identifier, inviter });
+        target.send(
+            new GuildPacket(Opcodes.Guild.Invite, {
+                identifier,
+                name: guild.name,
+                username: inviter
+            })
+        );
+        this.announce(guild.members, `${inviter} convidou ${target.username}.`);
+    }
+
+    public async accept(player: Player): Promise<void> {
+        let invitation = this.invitations.get(player);
+        if (!invitation) return player.notify('Nenhum convite de guilda disponível.');
+        await this.join(player, invitation.identifier);
+    }
+
+    public async decline(player: Player): Promise<void> {
+        let invitation = this.invitations.get(player);
+        if (!invitation) return player.notify('Nenhum convite de guilda disponível.');
+        this.invitations.delete(player);
+        player.send(new GuildPacket(Opcodes.Guild.Decline));
+        let guild = await this.database.loader.loadGuild(invitation.identifier);
+        if (guild) this.announce(guild.members, `${player.username} recusou o convite de guilda.`);
+    }
+
+    public disconnect(player: Player): void {
+        this.invitations.delete(player);
+        for (let [target, invitation] of this.invitations)
+            if (invitation.inviter === player.username) {
+                this.invitations.delete(target);
+                target.send(new GuildPacket(Opcodes.Guild.Decline));
+                target.notify('O convite de guilda não está mais disponível.');
+            }
     }
 
     /**
@@ -225,35 +363,47 @@ export default class Guilds {
 
         // Disband the guild if the player is the owner.
         if (player.username === guild.owner) {
-            // Send the leave packet to all the members in the guild.
-            for (let member of guild.members)
-                if (member.username !== player.username) await this.kick(player, member.username);
-
-            this.synchronize(guild.members, Opcodes.Guild.Leave);
-
-            // Disband the guild
-            this.database.deleteGuild(player.guild);
-
-            // Remove the guild identifier from the player.
-            player.guild = '';
-
+            let deleted = await this.database.deleteGuild(guild.identifier, guild.owner);
+            if (!deleted) return player.notify('Não foi possível dissolver a guilda.');
+            this.announce(deleted.members, `${player.username} dissolveu a guilda.`);
+            this.synchronize(deleted.members, Opcodes.Guild.Leave, {
+                identifier: guild.identifier
+            });
+            for (let member of deleted.members) {
+                let online = this.world.getPlayerByName(member.username);
+                if (!online) continue;
+                online.guild = '';
+                online.guildName = '';
+                online.save();
+                this.updateAppearance(online);
+            }
+            for (let [target, invitation] of this.invitations)
+                if (invitation.identifier === guild.identifier) {
+                    this.invitations.delete(target);
+                    target.send(new GuildPacket(Opcodes.Guild.Decline));
+                }
             return;
         }
 
-        // Remove the player from the guild's member list.
-        guild.members = guild.members.filter((member) => member.username !== player.username);
+        let updated = await this.database.creator.removeGuildMember(
+            guild.identifier,
+            player.username,
+            guild.owner
+        );
+        if (!updated) return player.notify('Não foi possível sair da guilda.');
 
-        // Save the guild to the database.
-        this.database.creator.saveGuild(guild);
-
+        this.announce(updated.members, `${player.username} saiu da guilda.`);
         // Remove the guild object from the player.
         player.guild = '';
+        player.guildName = '';
+        player.save();
+        this.updateAppearance(player);
 
         // Send the leave packet to the player.
         player.send(new GuildPacket(Opcodes.Guild.Leave));
 
         // Sync to all the members in the guild.
-        this.synchronize(guild.members, Opcodes.Guild.Leave, {
+        this.synchronize(updated.members, Opcodes.Guild.Leave, {
             username: player.username
         });
     }
@@ -285,21 +435,35 @@ export default class Guilds {
         // Ensure the player is not kicking themselves.
         if (player.username === username) return player.notify('guilds:CANNOT_KICK_YOURSELF');
 
+        let member = guild.members.find((entry) => entry.username === username);
+        if (!member) return player.notify('Jogador não pertence à guilda.');
+
+        let updated = await this.database.creator.removeGuildMember(
+            guild.identifier,
+            username,
+            guild.owner
+        );
+        if (!updated) return player.notify('Não foi possível expulsar o jogador.');
+
         let otherPlayer = this.world.getPlayerByName(username);
 
         // Remove the guild from the player being kicked if they're online.
-        if (otherPlayer) otherPlayer.guild = '';
+        if (otherPlayer && otherPlayer.guild === guild.identifier) {
+            otherPlayer.guild = '';
+            otherPlayer.guildName = '';
+            otherPlayer.save();
+            this.updateAppearance(otherPlayer);
+        }
 
+        this.announce(
+            [...updated.members, member],
+            `${player.username} expulsou ${username} da guilda.`
+        );
         // Sync to all the members in the guild.
-        this.synchronize(guild.members, Opcodes.Guild.Leave, {
-            username
+        this.synchronize([...updated.members, member], Opcodes.Guild.Leave, {
+            username,
+            identifier: guild.identifier
         });
-
-        // Remove the player from the guild's member list.
-        guild.members = guild.members.filter((member) => member.username !== username);
-
-        // Save the guild to the database.
-        this.database.creator.saveGuild(guild);
     }
 
     /**
@@ -347,7 +511,7 @@ export default class Guilds {
                 `${player.username} tried to promote someone in a guild that they're not in.`
             );
 
-        this.setRank(guild, player, member, member.rank + 1);
+        await this.setRank(guild, player, member, member.rank + 1);
     }
 
     /**
@@ -371,7 +535,7 @@ export default class Guilds {
                 `${player.username} tried to promote someone in a guild that they're not in.`
             );
 
-        this.setRank(guild, player, member, member.rank - 1);
+        await this.setRank(guild, player, member, member.rank - 1);
     }
 
     /**
@@ -394,12 +558,14 @@ export default class Guilds {
                 `Player ${player.username} tried to add experience to a guild that doesn't exist.`
             );
 
-        guild.experience += experience;
+        let updated = await this.database.creator.incrementGuildExperience(
+            guild.identifier,
+            experience
+        );
+        if (!updated) return log.warning(`Guild ${guild.identifier} no longer exists.`);
 
-        this.database.creator.saveGuild(guild);
-
-        this.synchronize(guild.members, Opcodes.Guild.Experience, {
-            experience: guild.experience
+        this.synchronize(updated.members, Opcodes.Guild.Experience, {
+            experience: updated.experience
         });
     }
 
@@ -446,16 +612,26 @@ export default class Guilds {
             );
 
         // Ensure the player has the correct permissions to update the rank.
-        if (playerMember.rank - rank < 1) return player.notify('guilds:NO_PERMISSION_RANK');
+        if (playerMember.rank <= member.rank || playerMember.rank <= rank)
+            return player.notify('guilds:NO_PERMISSION_RANK');
 
-        member.rank = rank;
+        let previousRank = member.rank,
+            updated = await this.database.creator.updateGuildRank(
+                guild.identifier,
+                playerMember,
+                member,
+                rank
+            );
+        if (!updated) return player.notify('A guilda mudou; tente novamente.');
 
-        this.database.creator.saveGuild(guild);
-
-        this.synchronize(guild.members, Opcodes.Guild.Rank, {
+        this.synchronize(updated.members, Opcodes.Guild.Rank, {
             username,
             rank
         });
+        this.announce(
+            updated.members,
+            `${player.username} ${rank > previousRank ? 'promoveu' : 'rebaixou'} ${username}.`
+        );
     }
 
     /**
@@ -512,6 +688,18 @@ export default class Guilds {
 
             player.send(packet);
         }
+    }
+
+    private announce(members: Member[], message: string): void {
+        this.synchronize(members, Opcodes.Guild.Chat, {
+            username: 'Sistema',
+            serverId: config.serverId,
+            message
+        });
+    }
+
+    private updateAppearance(player: Player): void {
+        if (player.ready) player.sendToRegions(new SyncPacket(player.serialize(true)), true);
     }
 
     /**

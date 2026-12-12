@@ -88,10 +88,8 @@ export default class Skills {
 
         // Create a callback that links to `handleExperience` for every skill.
         this.forEachSkill((skill: Skill) => {
-            if (!skill) return;
-            if (typeof skill.onExperience === 'function')
-                skill.onExperience(this.handleExperience.bind(this));
-            if (typeof skill.onAward === 'function') skill.onAward(this.awardExperience.bind(this));
+            skill.onExperience(this.handleExperience.bind(this));
+            skill.onAward(this.awardExperience.bind(this));
         });
 
         this.loaded = true;
@@ -301,8 +299,7 @@ export default class Skills {
      */
 
     public forEachSkill(callback: (skill: Skill) => void): void {
-        for (let skill of Object.values(this.skills))
-            if (skill && typeof skill.onExperience === 'function') callback(skill);
+        for (let skill of Object.values(this.skills)) callback(skill);
     }
 
     /**

@@ -42,10 +42,10 @@ export default class Projectile extends Entity {
      */
 
     private handleImpact(): void {
-        this.target?.hit(this.hit.getDamage(), this.owner, this.hit.aoe);
-
-        // Updates the status effect based on the hit type.
-        this.target?.addStatusEffect(this.hit);
+        if (!this.owner.isGuildAlly(this.target)) {
+            this.target.hit(this.hit.getDamage(), this.owner, this.hit.aoe);
+            this.target.addStatusEffect(this.hit);
+        }
 
         // Despawn callback.
         this.impactCallback?.();

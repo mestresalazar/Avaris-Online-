@@ -71,6 +71,18 @@ readability, performance, and compatibility. Some of the many features are as fo
 - Player synchronization amongst servers (friend lists, guilds, login status).
 - In-game leaderboards using REST API.
 
+## Party
+
+Open the profile and select **Party** to create a group, invite players, accept invitations,
+or leave. The leader can remove members; if the leader leaves or disconnects, leadership passes
+to the next member. A party holds at most four players and lasts while its members are online.
+
+Experience is shared with party members within 15 tiles (using the game's grid distance) in the
+same minigame. For `n` eligible members, each receives `base XP × (1 + 0.25 × (n - 1)) / n`.
+For example, 20 base XP becomes 12.5 per player with two members, 10 with three, or 8.75 with
+four. A player without nearby members receives the unchanged base XP. Fractions are retained
+internally and rounded only for display.
+
 ## Get Started
 
 ### Prerequisites

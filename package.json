@@ -25,8 +25,12 @@
         "replacer": "yarn packages replacer"
     },
     "lint-staged": {
-        "*.{ts,astro}": "eslint --cache --fix",
-        "*.{scss,astro}": "stylelint --cache --fix"
+        "*.ts": "eslint --cache --fix",
+        "*.astro": [
+            "eslint --cache --fix",
+            "stylelint --cache --fix"
+        ],
+        "*.scss": "stylelint --cache --fix"
     },
     "devDependencies": {
         "@astrojs/ts-plugin": "^1.1.3",

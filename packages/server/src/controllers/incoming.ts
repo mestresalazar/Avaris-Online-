@@ -172,6 +172,33 @@ export default class Incoming {
         // Could hypothetically happen if the player is in the process of logging out.
         if (!player) return log.debug(`Could not find player ${username} to relay packet.`);
 
+        if (
+            info[0] === Packets.Guild &&
+            info[1] === Opcodes.Guild.Invite &&
+            typeof info[2]?.identifier === 'string' &&
+            typeof info[2]?.username === 'string'
+        ) {
+            this.world.guilds
+                .receiveInvite(player, info[2].identifier, info[2].username)
+                .catch((error: unknown) => {
+                    log.error(error);
+                    player.notify('Não foi possível receber o convite de guilda.');
+                });
+            return;
+        }
+
+        if (
+            info[0] === Packets.Guild &&
+            info[1] === Opcodes.Guild.Leave &&
+            info[2]?.identifier === player.guild &&
+            (!info[2]?.username || info[2].username === player.username)
+        ) {
+            player.guild = '';
+            player.guildName = '';
+            player.save();
+            player.sync();
+        }
+
         // Relays the packet to the player's packet handler.
         player.send(new Packet(info[0], info[1], info[2]));
     }

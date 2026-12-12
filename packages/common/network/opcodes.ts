@@ -133,7 +133,10 @@ export enum Guild {
     Chat,
     Promote,
     Demote,
-    Kick
+    Kick,
+    Invite,
+    Accept,
+    Decline
 }
 
 export enum Pointer {

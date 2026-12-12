@@ -8,6 +8,8 @@ import { Modules } from '@kaetram/common/network';
 // Initialize the character hierarchy before loading skills to avoid its circular import.
 await import('../src/game/entity/character/character.ts');
 const { default: Skills } = await import('../src/game/entity/character/player/skills.ts');
+const { default: Player } = await import('../src/game/entity/character/player/player.ts');
+const { default: MobHandler } = await import('../src/game/entity/character/mob/handler.ts');
 
 function setup() {
     let players = [],
@@ -85,6 +87,50 @@ test('shares scaled experience with only nearby party members', () => {
         members.slice(1).map((member) => skill(member).experience),
         before.slice(1)
     );
+});
+
+test('shares experience from monster hits with party members who did not attack', () => {
+    let { world, create, join } = setup(),
+        [attacker, teammate, observer, distant] = [
+            'attacker',
+            'teammate',
+            'observer',
+            'distant'
+        ].map(create);
+    world.getExperiencePerHit = () => 100;
+
+    for (let player of [attacker, teammate]) {
+        player.isPlayer = () => true;
+        player.isArcher = () => false;
+        player.isMagic = () => false;
+        player.hasManaForAttack = () => true;
+        player.equipment = { getWeapon: () => ({ attackStyle: Modules.AttackStyle.Stab }) };
+        player.handleExperience = Player.prototype.handleExperience.bind(player);
+    }
+
+    world.parties.handle(attacker, { action: 'create' });
+    for (let member of [teammate, observer, distant]) join(attacker, member);
+    observer.x = 15;
+    distant.x = 16;
+
+    let mob = { isDead: () => true },
+        hit = (player) => MobHandler.prototype.handleHit.call({ mob }, 4, player),
+        xp = (player, skill) => player.skills.get(skill).experience;
+
+    hit(attacker);
+    for (let player of [attacker, teammate, observer]) {
+        assert.equal(xp(player, Modules.Skills.Health), 2.5);
+        assert.equal(xp(player, Modules.Skills.Accuracy), 7.5);
+    }
+    assert.equal(xp(distant, Modules.Skills.Health), 0);
+    assert.equal(xp(distant, Modules.Skills.Accuracy), 0);
+
+    hit(teammate);
+    for (let player of [attacker, teammate, observer]) {
+        assert.equal(xp(player, Modules.Skills.Health), 5);
+        assert.equal(xp(player, Modules.Skills.Accuracy), 15);
+    }
+    assert.equal(xp(distant, Modules.Skills.Accuracy), 0);
 });
 
 test('limits membership, transfers leadership and rejects stale invitations', () => {

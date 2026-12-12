@@ -22,6 +22,7 @@ export default abstract class Skill {
     public combat = false;
 
     private experienceCallback?: ExperienceCallback;
+    private awardCallback?: (type: Modules.Skills, experience: number, withInfo: boolean) => void;
 
     public constructor(public type: Modules.Skills) {
         this.name = Modules.Skills[this.type];
@@ -60,9 +61,14 @@ export default abstract class Skill {
      */
 
     public addExperience(experience: number, withInfo = true): void {
+        experience = Formulas.getExperienceGain(experience);
+        if (this.awardCallback) return this.awardCallback(this.type, experience, withInfo);
+        this.grantExperience(experience, withInfo);
+    }
+
+    public grantExperience(experience: number, withInfo = true): void {
         let previousLevel = this.level;
 
-        experience = Formulas.getExperienceGain(experience);
         this.setExperience(this.experience + experience);
 
         this.experienceCallback?.(
@@ -134,5 +140,11 @@ export default abstract class Skill {
 
     public onExperience(callback: ExperienceCallback): void {
         this.experienceCallback = callback;
+    }
+
+    public onAward(
+        callback: (type: Modules.Skills, experience: number, withInfo: boolean) => void
+    ): void {
+        this.awardCallback = callback;
     }
 }

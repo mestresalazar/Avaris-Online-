@@ -121,6 +121,9 @@ export default class Combat {
         )
             return this.stop();
 
+        if (this.character.target && this.character.isGuildAlly(this.character.target))
+            return this.stop();
+
         // Prevent combat loop from persisting during PVP flag changes.
         if (
             this.character.isPlayer() &&
