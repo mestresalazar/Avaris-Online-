@@ -362,7 +362,12 @@ export default class Player extends Character {
         this.equipment.load([]);
         this.inventory.load([]);
         this.inventoryLoaded = true;
-        this.intro();
+        this.setPosition(this.x, this.y);
+
+        let welcome = new WelcomePacket(this.serialize(false, true, true));
+        this.connection.send([welcome.serialize()]);
+        networkStatus.guestLoadCompleted++;
+        networkStatus.guestWelcomeSent++;
     }
 
     /**
