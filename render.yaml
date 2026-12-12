@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: avaris-online-rl21
+    env: node
+    plan: free
+    buildCommand: corepack enable && yarn install && yarn build
+    startCommand: yarn workspace @kaetram/server start
+    envVars:
+      - key: NODE_VERSION
+        value: 20.20.2
