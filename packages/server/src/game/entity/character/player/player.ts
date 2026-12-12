@@ -271,6 +271,27 @@ export default class Player extends Character {
         this.regionsLoaded = data.regionsLoaded || [];
         this.lastGlobalChat = data.lastGlobalChat || 0;
 
+        if (this.isGuest) {
+            this.friends.load([]);
+            this.skills.load([]);
+            this.equipment.load([]);
+            this.inventory.load([]);
+            this.inventoryLoaded = true;
+            this.bank.load([]);
+            this.statistics.load({} as never);
+            this.abilities.load({ abilities: [] } as never);
+            this.quests.load([]);
+            this.achievements.load([]);
+            this.world.client.send(
+                new PlayerPacket(Opcodes.Player.Login, {
+                    username: this.username,
+                    guild: this.guild
+                })
+            );
+            this.intro();
+            return;
+        }
+
         this.setPoison(data.poison.type, Date.now() - data.poison.remaining);
         this.setLastWarp(data.lastWarp);
 
