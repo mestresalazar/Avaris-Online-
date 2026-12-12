@@ -59,6 +59,55 @@
     }
 }
 
+#party-button {
+    cursor: none;
+
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.25em;
+
+    border: 0;
+    border-radius: 0;
+
+    &:focus-visible {
+        outline: 2px solid #d7c98a;
+        outline-offset: 1px;
+    }
+}
+
+.party-button-icon {
+    width: 1em;
+    height: 1em;
+
+    color: #edf1f7;
+
+    filter: drop-shadow(1px 1px 0 #101218);
+
+    fill: currentcolor;
+}
+
+.party-button-label {
+    position: absolute;
+
+    overflow: hidden;
+
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+
+    white-space: nowrap;
+
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+}
+
 #profile-equipment-slots {
     position: relative;
     width: 10em;

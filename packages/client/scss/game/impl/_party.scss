@@ -1,0 +1,224 @@
+#party {
+    cursor: none;
+
+    overflow: hidden;
+    flex-direction: column;
+    gap: 0.35em;
+
+    width: 24em;
+    height: 20em;
+
+    font-size: 0.8em;
+
+    * {
+        cursor: none;
+    }
+
+    h2,
+    p,
+    ul {
+        margin: 0;
+    }
+
+    h2 {
+        flex: 0 0 auto;
+
+        font-size: 1.35em;
+        line-height: 1.2;
+        text-align: center;
+        text-shadow: 2px 2px #111;
+    }
+}
+
+#party-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.45em;
+
+    min-height: 0;
+}
+
+#party-status {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.35em;
+
+    min-height: 0;
+}
+
+.party-message,
+.party-invite {
+    min-height: 1.1em;
+    font-size: 0.78em;
+    color: #d7c98a;
+}
+
+.party-message:empty,
+.party-invite:empty {
+    display: none;
+}
+
+.party-inline-actions {
+    display: flex;
+    gap: 0.35em;
+}
+
+.party-summary {
+    font-size: 0.82em;
+    color: #bfc5d1;
+}
+
+.party-members {
+    display: grid;
+    grid-template-rows: repeat(4, 1fr);
+    flex: 1;
+    gap: 0.25em;
+
+    max-height: 7.6em;
+    padding: 0.25em;
+
+    list-style: none;
+
+    background: rgb(10 12 18 / 70%);
+    border: 1px solid #343846;
+    box-shadow:
+        inset 2px 2px rgb(0 0 0 / 45%),
+        1px 1px 0 #697080;
+}
+
+.party-member {
+    display: flex;
+    align-items: center;
+
+    box-sizing: border-box;
+    min-height: 1.45em;
+    padding: 0.2em 0.45em;
+
+    font-size: 0.82em;
+
+    &.occupied {
+        color: #edf1f7;
+        background: #252a36;
+        border: 1px solid #4d5565;
+        box-shadow: inset 2px 0 #8d9bb8;
+    }
+
+    &.empty {
+        font-style: italic;
+        color: #747c8d;
+        background: rgb(25 28 38 / 55%);
+        border: 1px dashed #3d424f;
+    }
+}
+
+.party-bonus {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05em;
+
+    padding: 0.35em 0.45em;
+
+    font-size: 0.72em;
+    color: #e3ca73;
+
+    background: rgb(54 47 30 / 75%);
+    border: 1px solid #746942;
+
+    small {
+        font-size: 0.9em;
+        color: #aaa58f;
+    }
+}
+
+#party-actions {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 0.35em;
+}
+
+.party-primary-actions,
+.party-management {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35em;
+}
+
+.party-primary-actions {
+    grid-template-columns: 1fr;
+}
+
+.party-button {
+    box-sizing: border-box;
+    min-height: 2em;
+    padding: 0.35em 0.55em;
+
+    font-size: 0.78em;
+    line-height: 1;
+    color: #edf1f7;
+    white-space: nowrap;
+
+    background: #242936;
+    border: 1px solid #697287;
+    border-radius: 0;
+    box-shadow:
+        inset 1px 1px #9da7bb,
+        inset -2px -2px #151820,
+        1px 1px #090a0d;
+
+    &:hover {
+        background: #303647;
+        border-color: #9da7bb;
+    }
+
+    &:active {
+        background: #1a1d27;
+        box-shadow:
+            inset 2px 2px #0d0f14,
+            1px 1px #697287;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #d7c98a;
+        outline-offset: 1px;
+    }
+}
+
+.party-button-muted {
+    color: #bfc5d1;
+    background: #1d2028;
+}
+
+.party-button-danger {
+    color: #ffd5d5;
+    background: #3b2528;
+    border-color: #805256;
+}
+
+.party-primary-actions .party-button {
+    justify-self: center;
+    min-width: 8em;
+}
+
+#party-username {
+    grid-column: 1 / 2;
+
+    box-sizing: border-box;
+    min-width: 0;
+    height: 2.1em;
+    padding: 0.35em 0.45em;
+
+    font-size: 0.78em;
+    color: #edf1f7;
+
+    background: #151820;
+    border: 1px solid #505766;
+    border-radius: 0;
+    box-shadow: inset 2px 2px #0b0d12;
+}
+
+#party-username::placeholder {
+    color: #777f8d;
+}

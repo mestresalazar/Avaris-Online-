@@ -159,6 +159,38 @@
 
                     <div class="button-row">
                         <div id="guilds-button"></div>
+                        <div
+                            id="party-button"
+                            title="Party"
+                            aria-label="Party"
+                            role="button"
+                            tabindex="0"
+                        >
+                            <svg
+                                class="party-button-icon"
+                                viewBox="0 0 16 16"
+                                aria-hidden="true"
+                                shape-rendering="crispEdges"
+                            >
+                                <rect x="6" y="1" width="4" height="1"></rect>
+                                <rect x="5" y="2" width="6" height="4"></rect>
+                                <rect x="6" y="6" width="4" height="1"></rect>
+                                <rect x="4" y="7" width="8" height="1"></rect>
+                                <rect x="5" y="8" width="6" height="4"></rect>
+                                <rect x="3" y="12" width="10" height="2"></rect>
+
+                                <rect x="1" y="5" width="3" height="1"></rect>
+                                <rect x="1" y="6" width="4" height="3"></rect>
+                                <rect x="2" y="9" width="2" height="1"></rect>
+                                <rect x="0" y="10" width="6" height="3"></rect>
+
+                                <rect x="12" y="5" width="3" height="1"></rect>
+                                <rect x="11" y="6" width="4" height="3"></rect>
+                                <rect x="12" y="9" width="2" height="1"></rect>
+                                <rect x="10" y="10" width="6" height="3"></rect>
+                            </svg>
+                            <span class="party-button-label">Party</span>
+                        </div>
                         <div id="leaderboards-button"></div>
                         <div id="equipment-button"></div>
                         <div id="pickup-pet-button" hidden></div>
@@ -824,6 +856,55 @@
             </ul>
 
             <div id="craft-button" class="stroke">Craft</div>
+        </div>
+
+        <div id="party" class="slice-container">
+            <div id="close-party" class="close-container"></div>
+            <h2>Party</h2>
+            <div id="party-content">
+                <div id="party-status">
+                    <p id="party-message" class="party-message" aria-live="polite"></p>
+                    <p id="party-invite" class="party-invite"></p>
+                    <div id="party-invite-actions" class="party-inline-actions" hidden>
+                        <button id="party-accept" class="party-button" type="button">
+                            Aceitar
+                        </button>
+                        <button id="party-decline" class="party-button party-button-muted" type="button">
+                            Recusar
+                        </button>
+                    </div>
+                    <p id="party-summary" class="party-summary"></p>
+                    <ul id="party-members" class="party-members"></ul>
+                    <p class="party-bonus">
+                        <span>+25% por membro adicional</span>
+                        <small>Mesmo mapa · raio de 15 tiles</small>
+                    </p>
+                </div>
+                <div id="party-actions">
+                    <div class="party-primary-actions">
+                        <button id="party-create" class="party-button" type="button">
+                            Criar Party
+                        </button>
+                        <button id="party-leave" class="party-button party-button-danger" type="button" hidden>
+                            Sair
+                        </button>
+                    </div>
+                    <div id="party-management" class="party-management" hidden>
+                        <input
+                            id="party-username"
+                            type="text"
+                            maxlength="32"
+                            placeholder="Nome do jogador"
+                        />
+                        <button id="party-invite-button" class="party-button" type="button">
+                            Convidar
+                        </button>
+                        <button id="party-kick" class="party-button party-button-danger" type="button">
+                            Expulsar
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div id="guilds" class="slice-container">
