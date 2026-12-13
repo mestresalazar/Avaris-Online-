@@ -144,8 +144,15 @@ export default class Crafting {
 
             // Requested amount is greater than the amount of items the player has.
             if (requestedAmount > itemCount)
-                actualCount = Math.floor(itemCount / requirement.count);
+                actualCount = Math.min(actualCount, Math.floor(itemCount / requirement.count));
         }
+
+        if (actualCount < 1) return player.notify('crafting:INVALID_ITEMS');
+
+        let output = new Item(key, -1, -1, false, craftingItem.result.count * actualCount);
+        // Container.find accepts an item object, not an array callback.
+        // eslint-disable-next-line unicorn/prefer-array-some, unicorn/no-array-callback-reference
+        if (!player.inventory.find(output)) return player.notify('crafting:NO_SPACE');
 
         // Remove the items from the player's inventory.
         for (let requirement of craftingItem.requirements)

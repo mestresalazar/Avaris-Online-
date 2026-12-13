@@ -61,6 +61,6 @@ export default class Fishing extends ResourceSkill {
      */
 
     private canReceiveKelp(): boolean {
-        return Utils.randomInt(0, 100) <= 10;
+        return Utils.randomInt(0, 99) < 10;
     }
 }

@@ -54,7 +54,7 @@
         "experience": 80,
         "requirements": [
             {
-                "key": "staff",
+                "key": "aquastaff",
                 "count": 1
             },
 
@@ -74,7 +74,7 @@
         "experience": 160,
         "requirements": [
             {
-                "key": "staff",
+                "key": "aquastaff",
                 "count": 1
             },
 
@@ -94,7 +94,7 @@
         "experience": 400,
         "requirements": [
             {
-                "key": "staff",
+                "key": "aquastaff",
                 "count": 1
             },
 
@@ -114,7 +114,7 @@
         "experience": 600,
         "requirements": [
             {
-                "key": "staff",
+                "key": "aquastaff",
                 "count": 1
             },
 

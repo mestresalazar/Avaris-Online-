@@ -459,8 +459,11 @@ export default abstract class Quest {
                 return false;
 
         // Iterate through the quests and check if the player has completed them.
-        for (let index in this.questRequirements)
-            if (!player.quests.get(this.questRequirements[index]).isFinished()) return false;
+        for (let index in this.questRequirements) {
+            let requirement = player.quests.get(this.questRequirements[index]);
+
+            if (!requirement || !requirement.isFinished()) return false;
+        }
 
         return true;
     }
@@ -583,6 +586,34 @@ export default abstract class Quest {
 
     public getStageData(): StageData {
         let stage = this.stages[this.stage];
+
+        if (!stage) {
+            log.warning(
+                `[${this.name}] Missing stage ${this.stage}; stages available: ${Object.keys(
+                    this.stages
+                ).join(', ')}`
+            );
+            return {
+                task: '',
+                subStages: [],
+                npc: '',
+                mob: '',
+                mobCountRequirement: 0,
+                itemRequirements: [],
+                itemRewards: [],
+                text: [''],
+                pointer: undefined,
+                popup: undefined,
+                tree: '',
+                treeCount: 0,
+                fish: '',
+                fishCount: 0,
+                rock: '',
+                rockCount: 0,
+                skillRewards: [],
+                timer: 0
+            };
+        }
 
         return {
             task: stage.task,

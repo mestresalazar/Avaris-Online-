@@ -61,10 +61,34 @@ export default class Warp {
      */
 
     private teleport(player: Player, warp: ProcessedArea): void {
-        let x = Utils.randomInt(warp.x, warp.x + warp.width - 1),
-            y = Utils.randomInt(warp.y, warp.y + warp.height - 1);
+        if (
+            !Number.isFinite(warp.x) ||
+            !Number.isFinite(warp.y) ||
+            warp.width < 1 ||
+            warp.height < 1
+        ) {
+            log.warning(`Invalid warp area: ${warp.name}.`);
+            return player.notify('warps:CANNOT_WARP_INVALID');
+        }
 
-        player.teleport(x, y, true);
+        let destination: { x: number; y: number } | undefined;
+
+        for (let attempt = 0; attempt < 32; attempt++) {
+            let x = Utils.randomInt(warp.x, warp.x + warp.width - 1),
+                y = Utils.randomInt(warp.y, warp.y + warp.height - 1);
+
+            if (!this.world.map.isColliding(x, y, player)) {
+                destination = { x, y };
+                break;
+            }
+        }
+
+        if (!destination) {
+            log.warning(`Could not find a walkable destination for warp ${warp.name}.`);
+            return player.notify('warps:CANNOT_WARP_INVALID');
+        }
+
+        player.teleport(destination.x, destination.y, true);
         player.notify(`warps:WARPED_TO;name=${Utils.formatName(warp.name)}`);
     }
 
@@ -105,10 +129,16 @@ export default class Warp {
         }
 
         // Check if the warp has a quest requirement.
-        if (warp.quest && !player.quests.get(warp.quest)?.isFinished()) {
+        if (warp.quest) {
             let quest = player.quests.get(warp.quest);
 
-            if (!quest?.isFinished()) {
+            if (!quest) {
+                log.warning(`Warp ${warp.name} references missing quest ${warp.quest}.`);
+                player.notify('warps:CANNOT_WARP_INVALID');
+                return false;
+            }
+
+            if (!quest.isFinished()) {
                 player.notify(
                     `warps:CANNOT_WARP_QUEST;questName=${quest.name};name=${Utils.formatName(
                         warp.name

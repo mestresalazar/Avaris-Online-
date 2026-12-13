@@ -163,8 +163,8 @@ export default class Quests {
      * @returns The quest containing the mob we just killed.
      */
 
-    public getQuestFromMob(mob: Mob): Quest | undefined {
-        let quest;
+    public getQuestsFromMob(mob: Mob): Quest[] {
+        let quests: Quest[] = [];
 
         this.forEachQuest((q) => {
             // Skip if the quest isn't started or if the quest is finished.
@@ -181,10 +181,10 @@ export default class Quests {
             if (!stageMobs || stageMobs.length === 0) return;
 
             // Check if the mob matches the mobs and check the array if it's an array for mob key.
-            if (stageMobs.includes(mob.key)) quest = q;
+            if (stageMobs.includes(mob.key)) quests.push(q);
         });
 
-        return quest;
+        return quests;
     }
 
     /**

@@ -769,9 +769,8 @@ export default class Handler {
         if (mobAchievement) this.player.achievements.get(mobAchievement).finish();
 
         // Checks if the mob has a active quest associated with it.
-        let quest = this.player.quests.getQuestFromMob(character);
-
-        if (quest) quest.killCallback?.(character);
+        for (let quest of this.player.quests.getQuestsFromMob(character))
+            quest.killCallback?.(character);
 
         // Checks if the mob has an active achievement associated with it.
         let achievement = this.player.achievements.getAchievementFromEntity(character);
