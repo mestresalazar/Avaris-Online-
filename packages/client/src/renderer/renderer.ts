@@ -1149,8 +1149,11 @@ export default class Renderer {
         // Draw the level if we're drawing levels.
         if (drawLevels && entity.level) this.drawText(levelText, x, levelY, true, true, colour);
 
-        if (drawNames && entity.isPlayer() && entity.guildName)
-            this.drawText(`[${entity.guildName}]`, x, levelY + 10, true, true, 'white');
+        if (drawNames && entity.isPlayer() && entity.guildName) {
+            let feetY =
+                entity.y + entity.sprite.offsetY + entity.offsetY + entity.sprite.height + 4;
+            this.drawText(`[${entity.guildName}]`, x, feetY, true, true, 'white');
+        }
     }
 
     /**
@@ -1189,7 +1192,9 @@ export default class Renderer {
             this.drawText(
                 `[${entity.guildName}]`,
                 this.camera.borderOffsetWidth / 2 + 8 * this.camera.zoomFactor,
-                this.camera.borderOffsetHeight / 2,
+                this.camera.borderOffsetHeight / 2 +
+                    (entity.sprite.offsetY + entity.offsetY + entity.sprite.height + 4) *
+                        this.camera.zoomFactor,
                 true,
                 false,
                 'white'

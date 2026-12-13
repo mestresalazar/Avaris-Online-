@@ -28,6 +28,8 @@ function render(guildId, guildName, viewerGuildId) {
             nameColour: '',
             guildId,
             guildName,
+            sprite: { offsetY: 0, height: 32 },
+            offsetY: 0,
             hasCounter: () => false,
             isItem: () => false,
             isNPC: () => false,
