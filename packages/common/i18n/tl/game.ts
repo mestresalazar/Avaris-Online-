@@ -1,5 +1,5 @@
 export default {
-    NAME: 'Kaetram',
+    NAME: 'Avaris Online',
     DESCRIPTION:
-        'Kaetram ay isang open-source na game-engine, nilikha ito para tulungan and mga interesadong pumasok sa larangan na pag develop ng laro. Ang original na ideya ay batay sa larong BrowserQuest. Ang mga assets ay pareho ngunit and code ay binura at muling ginawa sa simula'
+        'Ang Avaris Online ay isang browser-based 2D fantasy MMORPG. Tuklasin ang Avaris, labanan ang mga halimaw, tapusin ang mga misyon, sumali sa mga guild at makipagsapalaran sa mga manlalaro sa buong mundo.'
 } as const;

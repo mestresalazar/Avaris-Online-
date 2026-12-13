@@ -1,7 +1,5 @@
 import { fileURLToPath } from 'node:url';
 
-import { name, description } from '../../package.json';
-
 import * as sass from 'sass';
 import webmanifest from 'astro-webmanifest';
 import sitemap from '@astrojs/sitemap';
@@ -20,7 +18,10 @@ import { locales, defaultLocale, dir, t, type Locale } from '@kaetram/common/i18
 
 export let env = exposedConfig('name', 'host', 'ssl', 'serverId', 'sentryDsn', 'acceptLicense');
 
-let localClientBuild = process.env.LOCAL_CLIENT_BUILD === 'true' || import.meta.env.DEV,
+let presentationName = 'Avaris Online',
+    presentationDescription =
+        'Avaris Online is a browser-based 2D fantasy MMORPG. Explore Avaris, battle monsters, complete quests, join guilds and adventure with players around the world.',
+    localClientBuild = process.env.LOCAL_CLIENT_BUILD === 'true' || import.meta.env.DEV,
     clientHost = localClientBuild
         ? '127.0.0.1'
         : config.clientRemoteHost || (config.hubEnabled ? config.hubHost : config.host),
@@ -47,7 +48,7 @@ let plugins = [
     pwa({
         registerType: 'autoUpdate',
         workbox: {
-            cacheId: name,
+            cacheId: presentationName,
             globDirectory: 'dist',
             globPatterns: ['**/*.{js,css,svg,png,jpg,jpeg,gif,webp,woff,woff2,ttf,eot,ico}'],
             navigateFallback: null
@@ -83,8 +84,8 @@ if (import.meta.env.PROD)
     integrations.push(
         webmanifest({
             icon: 'public/icon.png',
-            name: config.name,
-            description,
+            name: presentationName,
+            description: presentationDescription,
             categories: ['entertainment', 'games'],
             lang: 'en-US',
             dir: 'ltr',

@@ -3,7 +3,7 @@
     "type": "module",
     "scripts": {
         "dev": "astro dev",
-        "build": "astro check && tsc && astro build",
+        "build": "astro check && tsc && astro build && node scripts/post-process-presentation.cjs",
         "start": "sirv dist -p 9000 --no-logs"
     },
     "dependencies": {
