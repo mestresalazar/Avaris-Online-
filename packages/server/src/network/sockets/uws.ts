@@ -29,6 +29,7 @@ export default class UWS extends WebSocketBase {
             let { origin } = request.headers,
                 allowedOrigin =
                     origin === 'https://incandescent-cat-283d87.netlify.app' ||
+                    origin === 'https://avaris-online-game-7e8f91.netlify.app' ||
                     origin === 'http://localhost:9000' ||
                     origin === 'http://127.0.0.1:9000'
                         ? origin
@@ -87,6 +88,7 @@ export default class UWS extends WebSocketBase {
             allowed =
                 origin === '' ||
                 origin === 'https://incandescent-cat-283d87.netlify.app' ||
+                origin === 'https://avaris-online-game-7e8f91.netlify.app' ||
                 origin === 'http://localhost:9000' ||
                 origin === 'http://127.0.0.1:9000',
             remoteAddress =
