@@ -5097,6 +5097,76 @@
             "magic": -10
         }
     },
+    "wingsred": {
+        "type": "cape",
+        "name": "Red Wings",
+        "price": 200,
+        "skill": "defense",
+        "level": 15,
+        "attackStats": { "crush": 3, "slash": 2, "stab": 4, "archery": 2, "magic": -8 },
+        "defenseStats": { "crush": 6, "slash": 4, "stab": 5, "archery": 7, "magic": -10 },
+        "bonuses": { "accuracy": 2, "strength": 1, "archery": 5, "magic": -4 }
+    },
+    "wingsyellow": {
+        "type": "cape",
+        "name": "Yellow Wings",
+        "price": 200,
+        "skill": "defense",
+        "level": 15,
+        "attackStats": { "crush": 3, "slash": 2, "stab": 4, "archery": 2, "magic": -8 },
+        "defenseStats": { "crush": 6, "slash": 4, "stab": 5, "archery": 7, "magic": -10 },
+        "bonuses": { "accuracy": 2, "strength": 1, "archery": 5, "magic": -4 }
+    },
+    "wingsblue": {
+        "type": "cape",
+        "name": "Blue Wings",
+        "price": 200,
+        "skill": "defense",
+        "level": 15,
+        "attackStats": { "crush": 3, "slash": 2, "stab": 4, "archery": 2, "magic": -8 },
+        "defenseStats": { "crush": 6, "slash": 4, "stab": 5, "archery": 7, "magic": -10 },
+        "bonuses": { "accuracy": 2, "strength": 1, "archery": 5, "magic": -4 }
+    },
+    "wingsgreen": {
+        "type": "cape",
+        "name": "Green Wings",
+        "price": 200,
+        "skill": "defense",
+        "level": 15,
+        "attackStats": { "crush": 3, "slash": 2, "stab": 4, "archery": 2, "magic": -8 },
+        "defenseStats": { "crush": 6, "slash": 4, "stab": 5, "archery": 7, "magic": -10 },
+        "bonuses": { "accuracy": 2, "strength": 1, "archery": 5, "magic": -4 }
+    },
+    "wingspurple": {
+        "type": "cape",
+        "name": "Purple Wings",
+        "price": 200,
+        "skill": "defense",
+        "level": 15,
+        "attackStats": { "crush": 3, "slash": 2, "stab": 4, "archery": 2, "magic": -8 },
+        "defenseStats": { "crush": 6, "slash": 4, "stab": 5, "archery": 7, "magic": -10 },
+        "bonuses": { "accuracy": 2, "strength": 1, "archery": 5, "magic": -4 }
+    },
+    "wingsorange": {
+        "type": "cape",
+        "name": "Orange Wings",
+        "price": 200,
+        "skill": "defense",
+        "level": 15,
+        "attackStats": { "crush": 3, "slash": 2, "stab": 4, "archery": 2, "magic": -8 },
+        "defenseStats": { "crush": 6, "slash": 4, "stab": 5, "archery": 7, "magic": -10 },
+        "bonuses": { "accuracy": 2, "strength": 1, "archery": 5, "magic": -4 }
+    },
+    "wingscyan": {
+        "type": "cape",
+        "name": "Cyan Wings",
+        "price": 200,
+        "skill": "defense",
+        "level": 15,
+        "attackStats": { "crush": 3, "slash": 2, "stab": 4, "archery": 2, "magic": -8 },
+        "defenseStats": { "crush": 6, "slash": 4, "stab": 5, "archery": 7, "magic": -10 },
+        "bonuses": { "accuracy": 2, "strength": 1, "archery": 5, "magic": -4 }
+    },
     "bronzeboots": {
         "type": "boots",
         "name": "Bronze Boots",

@@ -43,6 +43,7 @@ export interface SerializedStoreInfo {
 export interface StorePacketData {
     key?: string;
     currency?: string;
+    cash?: number;
     item?: SerializedStoreItem; // Used for selecting items.
     items?: SerializedStoreItem[]; // Used for batch data.
 }

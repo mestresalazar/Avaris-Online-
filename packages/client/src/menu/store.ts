@@ -91,6 +91,7 @@ export default class Store extends Menu {
         return {
             key: 'cashshop',
             currency: 'Cash',
+            cash: this.game?.player?.cash || 0,
             items: [
                 { index: 0, key: 'gold', name: 'Caixa Misteriosa', price: 100, count: 1 },
                 { index: 1, key: 'book', name: 'Mudança de Nome', price: 500, count: 1 },
@@ -106,13 +107,13 @@ export default class Store extends Menu {
      */
 
     public updateCashCount(): void {
-        if (!this.cashCount)
-            this.cashCount = document.querySelector('#store-cash-count')!;
+        let cash = this.game?.player?.cash || 0,
+            count = document.querySelector<HTMLElement>('#store-cash-count');
 
-        let cash = this.game?.player?.cash || 0;
-        if (this.cashCount) {
-            this.cashCount.textContent = cash.toLocaleString('en-US');
-        }
+        if (count) count.textContent = cash.toLocaleString('en-US');
+
+        this.cashCount = count || this.cashCount;
+        if (this.cashCount) this.cashCount.textContent = cash.toLocaleString('en-US');
     }
 
     /**
@@ -127,11 +128,12 @@ export default class Store extends Menu {
 
         this.key = info.key!;
         this.currency = info.currency!;
+        if (info.cash !== undefined) this.game.player.cash = info.cash;
+        this.updateCashCount();
 
-        if (info.items) {
+        if (info.items)
             for (let i = 0; i < info.items.length; i++)
                 this.storeList.append(this.createStoreItem(info.items[i], i));
-        }
     }
 
     /**
@@ -233,11 +235,12 @@ export default class Store extends Menu {
 
         this.updateCashCount();
 
-        if (this.storeList && (this.storeList.children.length === 0 || this.key === 'cashshop')) {
-            if (this.storeList.children.length === 0) {
-                this.update(this.getCashShopData());
-            }
-        }
+        if (
+            this.storeList &&
+            (this.storeList.children.length === 0 || this.key === 'cashshop') &&
+            this.storeList.children.length === 0
+        )
+            this.update(this.getCashShopData());
 
         this.clearSellSlot();
 
@@ -264,11 +267,8 @@ export default class Store extends Menu {
     public override show(info?: StorePacketData): void {
         super.show();
 
-        if (info) {
-            this.update(info);
-        } else {
-            this.update(this.getCashShopData());
-        }
+        if (info) this.update(info);
+        else this.update(this.getCashShopData());
 
         this.synchronize();
     }
@@ -368,7 +368,12 @@ export default class Store extends Menu {
         if (item.count !== -1) count.textContent = `x${item.count.toString()}`;
         name.textContent = item.name;
 
-        let symbol = this.currency === 'Cash' ? ' Cash' : this.currency === 'gold' ? 'g' : ` ${this.currency}`;
+        let symbol =
+            this.currency === 'Cash'
+                ? ' Cash'
+                : this.currency === 'gold'
+                ? 'g'
+                : ` ${this.currency}`;
         price.textContent = `${item.price.toString()}${symbol}`;
 
         image.style.backgroundImage = Util.getImageURL(item.key);

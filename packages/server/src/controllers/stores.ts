@@ -156,7 +156,12 @@ export default class Stores {
 
         if (!store) return log.debug(`[${player.username}] ${t('store:INVALID_STORE')}.`);
 
-        player.send(new StorePacket(Opcodes.Store.Open, this.serialize(npc.store)));
+        player.send(
+            new StorePacket(Opcodes.Store.Open, {
+                ...this.serialize(npc.store),
+                cash: player.cash
+            })
+        );
 
         player.storeOpen = npc.store;
     }

@@ -23,6 +23,7 @@ export interface PlayerInfo {
     username: string;
     password: string;
     email: string;
+    cash?: number;
     x: number;
     y: number;
     userAgent: string;
@@ -333,6 +334,7 @@ export default class Creator {
             username: player.username,
             password: player.password,
             email: player.email,
+            cash: player.cash,
             x: player.x,
             y: player.y,
             userAgent: player.userAgent,

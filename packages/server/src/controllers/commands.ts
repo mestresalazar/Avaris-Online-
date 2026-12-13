@@ -134,12 +134,15 @@ export default class Commands {
                                 'Este nome já está em uso por outro jogador.'
                             );
 
-                        this.player.cash -= 500;
+                        if (!this.player.spendCash(500))
+                            return this.player.notify(
+                                'Cash insuficiente. Preço: 500 Cash.',
+                                'crimson'
+                            );
                         let oldName = this.player.username;
                         this.player.username = cleanName;
                         this.player.name = cleanName;
                         this.player.save();
-                        this.player.sync();
 
                         this.player.notify(
                             `Seu nome foi alterado de ${oldName} para ${cleanName}!`,
@@ -159,7 +162,11 @@ export default class Commands {
                         if (!this.player.inventory.hasSpace())
                             return this.player.notify('Seu inventário está cheio!', 'crimson');
 
-                        this.player.cash -= 100;
+                        if (!this.player.spendCash(100))
+                            return this.player.notify(
+                                'Cash insuficiente. Preço: 100 Cash.',
+                                'crimson'
+                            );
 
                         let rewards = [
                                 { key: 'gold', count: 10_000, name: '10.000 Ouro' },
@@ -171,7 +178,42 @@ export default class Commands {
                                 { key: 'hotsauce', count: 3, name: '3x Molho Pimentão' },
                                 { key: 'firepotion', count: 2, name: '2x Poções de Fogo' }
                             ],
-                            reward = rewards[Math.floor(Math.random() * rewards.length)];
+                            wingRewards = Object.entries(Items).filter(
+                                ([key, data]) =>
+                                    data.type === 'cape' &&
+                                    (key.toLowerCase().includes('wing') ||
+                                        data.name.toLowerCase().includes('wing'))
+                            ),
+                            petRewards = Object.entries(Items).filter(([, data]) => {
+                                if (data.type !== 'pet') return false;
+
+                                let petData = data as { pet?: string };
+
+                                return !!petData.pet;
+                            }),
+                            roll = Math.random(),
+                            reward: { key: string; count: number; name: string };
+
+                        if (roll < 1 / 10_000 && wingRewards.length > 0) {
+                            let [key, data] =
+                                wingRewards[Math.floor(Math.random() * wingRewards.length)];
+
+                            reward = {
+                                key,
+                                count: 1,
+                                name: (data as { name: string }).name
+                            };
+                        } else if (roll < 2 / 10_000 && petRewards.length > 0) {
+                            let [key, data] =
+                                petRewards[Math.floor(Math.random() * petRewards.length)];
+
+                            reward = {
+                                key,
+                                count: 1,
+                                name: (data as { name: string }).name
+                            };
+                        } else reward = rewards[Math.floor(Math.random() * rewards.length)];
+
                         this.player.inventory.add(new Item(reward.key, -1, -1, true, reward.count));
                         this.player.save();
                         this.player.sync();
@@ -209,7 +251,11 @@ export default class Commands {
                             );
 
                         let cleanTag = tag.trim().toUpperCase().slice(0, 10);
-                        this.player.cash -= 200;
+                        if (!this.player.spendCash(200))
+                            return this.player.notify(
+                                'Cash insuficiente. Preço: 200 Cash.',
+                                'crimson'
+                            );
                         this.player.customTag = cleanTag;
                         this.player.save();
                         this.player.sync();
@@ -230,7 +276,11 @@ export default class Commands {
                                 'crimson'
                             );
 
-                        this.player.cash -= cost;
+                        if (!this.player.spendCash(cost))
+                            return this.player.notify(
+                                `Cash insuficiente. Custo: ${cost} Cash para ${hours}h.`,
+                                'crimson'
+                            );
                         let now = Date.now();
                         if (this.player.xpBoostUntil < now)
                             this.player.xpBoostUntil = now + hours * 3600 * 1000;
@@ -262,7 +312,11 @@ export default class Commands {
                                 'crimson'
                             );
 
-                        this.player.cash -= 1000;
+                        if (!this.player.spendCash(1000))
+                            return this.player.notify(
+                                'Cash insuficiente. Preço: 1000 Cash.',
+                                'crimson'
+                            );
                         this.player.isPriority = true;
                         this.player.save();
                         this.player.sync();
@@ -556,9 +610,17 @@ export default class Commands {
                 if (!targetPlayer)
                     return this.player.notify(`Jogador ${targetName} não foi encontrado.`);
 
-                targetPlayer.cash = (targetPlayer.cash || 0) + amount;
-                targetPlayer.save();
-                targetPlayer.sync();
+                if (!Number.isSafeInteger(amount) || amount < 1)
+                    return this.player.notify(
+                        'Quantidade inválida. Use um número inteiro positivo.',
+                        'crimson'
+                    );
+
+                if (!targetPlayer.addCash(amount))
+                    return this.player.notify(
+                        'Não foi possível adicionar o Cash informado.',
+                        'crimson'
+                    );
 
                 targetPlayer.notify(
                     `Sua conta recebeu ${amount} de Cash! Saldo atual: ${targetPlayer.cash}`,

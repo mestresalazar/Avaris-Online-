@@ -1283,6 +1283,11 @@ export default class Connection {
             }
 
             case Opcodes.Store.Update: {
+                if (info.cash !== undefined) {
+                    this.game.player.cash = info.cash;
+                    this.menu.getStore().updateCashCount();
+                }
+                if (info.items === undefined && info.key === undefined) break;
                 return this.menu.getStore().update(info);
             }
 

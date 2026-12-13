@@ -39,6 +39,7 @@ import {
     RankPacket,
     RespawnPacket,
     SpawnPacket,
+    StorePacket,
     SyncPacket,
     TeleportPacket,
     WelcomePacket
@@ -81,6 +82,8 @@ export interface ObjectData {
 }
 
 export default class Player extends Character {
+    private static offlineCashBalances = new globalThis.Map<string, number>();
+
     public map: Map;
     private regions: Regions;
     private entities: Entities;
@@ -254,7 +257,9 @@ export default class Player extends Character {
         this.guild = data.guild;
         this.rank = data.rank || Modules.Ranks.None;
 
-        this.cash = data.cash || 0;
+        this.cash = config.skipDatabase
+            ? Player.offlineCashBalances.get(this.username.toLowerCase()) ?? data.cash ?? 0
+            : data.cash || 0;
         this.customTag = data.customTag || '';
         this.xpBoostUntil = data.xpBoostUntil || 0;
         this.isPriority = data.isPriority || false;
@@ -343,7 +348,9 @@ export default class Player extends Character {
         this.username = data.username;
         this.guild = data.guild;
         this.rank = data.rank || Modules.Ranks.None;
-        this.cash = data.cash || 0;
+        this.cash = config.skipDatabase
+            ? Player.offlineCashBalances.get(this.username.toLowerCase()) ?? data.cash ?? 0
+            : data.cash || 0;
         this.customTag = data.customTag || '';
         this.xpBoostUntil = data.xpBoostUntil || 0;
         this.isPriority = data.isPriority || false;
@@ -1886,7 +1893,37 @@ export default class Player extends Character {
 
         this.skills.sync();
 
+        this.send(new SyncPacket(this.serialize(true)));
         this.sendToRegions(new SyncPacket(this.serialize(true)), true);
+    }
+
+    public spendCash(amount: number): boolean {
+        if (!Number.isSafeInteger(amount) || amount < 1) return false;
+        if (!Number.isSafeInteger(this.cash) || this.cash < amount) return false;
+
+        this.cash -= amount;
+        if (config.skipDatabase)
+            Player.offlineCashBalances.set(this.username.toLowerCase(), this.cash);
+        this.save();
+        this.send(new StorePacket(Opcodes.Store.Update, { cash: this.cash }));
+        this.sync();
+
+        return true;
+    }
+
+    public addCash(amount: number): boolean {
+        if (!Number.isSafeInteger(amount) || amount < 1) return false;
+        if (!Number.isSafeInteger(this.cash)) this.cash = 0;
+        if (!Number.isSafeInteger(this.cash + amount)) return false;
+
+        this.cash += amount;
+        if (config.skipDatabase)
+            Player.offlineCashBalances.set(this.username.toLowerCase(), this.cash);
+        this.save();
+        this.send(new StorePacket(Opcodes.Store.Update, { cash: this.cash }));
+        this.sync();
+
+        return true;
     }
 
     /**
