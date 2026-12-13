@@ -167,6 +167,16 @@ export default class EntitiesController {
 
         let sprite = entity.sprite || this.game.sprites.get(`${prefix}/${info.key}`);
 
+        if (!sprite && info.type === Modules.EntityType.Pet) {
+            let mobAliases: { [key: string]: string } = {
+                curseddjangseung: 'cursedjangseung',
+                flaredanceknight: 'flaredeathknight',
+                scorpion: 'crystalscorpion'
+            };
+
+            sprite = this.game.sprites.get(`mobs/${mobAliases[info.key] || info.key}`);
+        }
+
         // Don't add entities that don't have a sprite.
         if (!sprite) return console.trace(`Failed to create sprite for entity ${info.key}.`);
 

@@ -892,6 +892,23 @@ export default class Player extends Character {
 
                 if (!item) return;
 
+                if (item.isPetItem()) {
+                    let samePet = this.pet?.key === item.pet;
+
+                    this.inventory.remove(fromIndex, 1);
+
+                    if (samePet) {
+                        this.removePet();
+                        this.notify(`Pet '${item.pet}' foi desequipado para o inventário.`);
+                    } else {
+                        if (this.hasPet()) this.removePet();
+                        this.setPet(item.pet);
+                        this.notify(`Pet '${item.pet}' equipado a partir do inventário.`);
+                    }
+
+                    break;
+                }
+
                 if (item.interactable && item.plugin?.onUse(this)) return;
 
                 if (item.edible && this.canEat() && item.plugin?.onUse(this)) {
@@ -1517,8 +1534,13 @@ export default class Player extends Character {
         this.lastWarp = isNaN(lastWarp) ? 0 : lastWarp;
     }
 
-    public setPet(key: string): void {
-        if (this.hasPet()) return this.notify(`misc:ALREADY_HAVE_PET`);
+    public setPet(key: string, replace = false): void {
+        if (this.hasPet()) {
+            if (!replace) return this.notify(`misc:ALREADY_HAVE_PET`);
+
+            this.world.entities.removePet(this.pet!);
+            this.pet = undefined;
+        }
 
         this.pet = this.entities.spawnPet(this, key);
         this.pet.follow(this);

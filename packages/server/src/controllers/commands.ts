@@ -1,6 +1,7 @@
 import Item from '../game/entity/objects/item';
 import Character from '../game/entity/character/character';
 import Items from '../../data/items.json';
+import Mobs from '../../data/mobs.json';
 
 import log from '@kaetram/common/util/log';
 import Utils from '@kaetram/common/util/utils';
@@ -75,7 +76,10 @@ export default class Commands {
 
             case 'cash':
             case 'saldo': {
-                return this.player.notify(`Seu saldo de Cash é: ${this.player.cash || 0} Cash.`, 'aquamarine');
+                return this.player.notify(
+                    `Seu saldo de Cash é: ${this.player.cash || 0} Cash.`,
+                    'aquamarine'
+                );
             }
 
             case 'buy':
@@ -84,31 +88,51 @@ export default class Commands {
 
                 if (!option) {
                     this.player.notify('=== LOJA PREMIUM AVARIS ONLINE ===', 'gold');
-                    this.player.notify('Seu saldo: ' + (this.player.cash || 0) + ' Cash', 'aquamarine');
-                    this.player.notify('/buy namechange <novoNome> (500 Cash) - Alterar nome de usuário');
-                    this.player.notify('/buy mysterybox (100 Cash) - Abrir caixa com recompensas aleatórias');
-                    this.player.notify('/buy tag <nomeDaTag> (200 Cash) - Equipar tag customizada no chat');
-                    this.player.notify('/buy xpboost <horas> (150 Cash/hora) - Ativar bônus de 2x XP');
-                    this.player.notify('/buy priority (1000 Cash) - Fila de entrada prioritária permanente');
+                    this.player.notify(`Seu saldo: ${this.player.cash || 0} Cash`, 'aquamarine');
+                    this.player.notify(
+                        '/buy namechange <novoNome> (500 Cash) - Alterar nome de usuário'
+                    );
+                    this.player.notify(
+                        '/buy mysterybox (100 Cash) - Abrir caixa com recompensas aleatórias'
+                    );
+                    this.player.notify(
+                        '/buy tag <nomeDaTag> (200 Cash) - Equipar tag customizada no chat'
+                    );
+                    this.player.notify(
+                        '/buy xpboost <horas> (150 Cash/hora) - Ativar bônus de 2x XP'
+                    );
+                    this.player.notify(
+                        '/buy priority (1000 Cash) - Fila de entrada prioritária permanente'
+                    );
                     return;
                 }
 
                 switch (option) {
                     case 'namechange': {
                         let newName = blocks.shift();
-                        if (!newName)
-                            return this.player.notify('Uso: /buy namechange <novoNome>');
+                        if (!newName) return this.player.notify('Uso: /buy namechange <novoNome>');
 
                         if (this.player.cash < 500)
-                            return this.player.notify('Cash insuficiente. Preço: 500 Cash.', 'crimson');
+                            return this.player.notify(
+                                'Cash insuficiente. Preço: 500 Cash.',
+                                'crimson'
+                            );
 
                         let cleanName = newName.trim();
-                        if (cleanName.length < 3 || cleanName.length > 16 || !/^[a-zA-Z0-9_]+$/.test(cleanName))
-                            return this.player.notify('Nome inválido. Deve ter entre 3 e 16 caracteres alfanuméricos.');
+                        if (
+                            cleanName.length < 3 ||
+                            cleanName.length > 16 ||
+                            !/^\w+$/.test(cleanName)
+                        )
+                            return this.player.notify(
+                                'Nome inválido. Deve ter entre 3 e 16 caracteres alfanuméricos.'
+                            );
 
                         let existing = this.world.getPlayerByName(cleanName.toLowerCase());
                         if (existing)
-                            return this.player.notify('Este nome já está em uso por outro jogador.');
+                            return this.player.notify(
+                                'Este nome já está em uso por outro jogador.'
+                            );
 
                         this.player.cash -= 500;
                         let oldName = this.player.username;
@@ -117,14 +141,20 @@ export default class Commands {
                         this.player.save();
                         this.player.sync();
 
-                        this.player.notify(`Seu nome foi alterado de ${oldName} para ${cleanName}!`, 'gold');
+                        this.player.notify(
+                            `Seu nome foi alterado de ${oldName} para ${cleanName}!`,
+                            'gold'
+                        );
                         break;
                     }
 
                     case 'mysterybox':
                     case 'caixa': {
                         if (this.player.cash < 100)
-                            return this.player.notify('Cash insuficiente. Preço: 100 Cash.', 'crimson');
+                            return this.player.notify(
+                                'Cash insuficiente. Preço: 100 Cash.',
+                                'crimson'
+                            );
 
                         if (!this.player.inventory.hasSpace())
                             return this.player.notify('Seu inventário está cheio!', 'crimson');
@@ -132,30 +162,39 @@ export default class Commands {
                         this.player.cash -= 100;
 
                         let rewards = [
-                            { key: 'gold', count: 10000, name: '10.000 Ouro' },
-                            { key: 'gold', count: 25000, name: '25.000 Ouro' },
-                            { key: 'oldonesblade', count: 1, name: 'Lâmina dos Antigos' },
-                            { key: 'dragonscale', count: 1, name: 'Escama de Dragão' },
-                            { key: 'ruby', count: 5, name: '5x Rubis' },
-                            { key: 'emerald', count: 5, name: '5x Esmeraldas' },
-                            { key: 'hotsauce', count: 3, name: '3x Molho Pimentão' },
-                            { key: 'firepotion', count: 2, name: '2x Poções de Fogo' }
-                        ];
-
-                        let reward = rewards[Math.floor(Math.random() * rewards.length)];
+                                { key: 'gold', count: 10_000, name: '10.000 Ouro' },
+                                { key: 'gold', count: 25_000, name: '25.000 Ouro' },
+                                { key: 'oldonesblade', count: 1, name: 'Lâmina dos Antigos' },
+                                { key: 'dragonscale', count: 1, name: 'Escama de Dragão' },
+                                { key: 'ruby', count: 5, name: '5x Rubis' },
+                                { key: 'emerald', count: 5, name: '5x Esmeraldas' },
+                                { key: 'hotsauce', count: 3, name: '3x Molho Pimentão' },
+                                { key: 'firepotion', count: 2, name: '2x Poções de Fogo' }
+                            ],
+                            reward = rewards[Math.floor(Math.random() * rewards.length)];
                         this.player.inventory.add(new Item(reward.key, -1, -1, true, reward.count));
                         this.player.save();
                         this.player.sync();
 
-                        this.player.popup('Caixa Misteriosa!', `Você abriu uma Caixa Misteriosa e ganhou: ${reward.name}!`, '#FFD700', 'heal');
-                        this.player.notify(`Caixa Misteriosa aberta! Recompensa: ${reward.name}.`, 'gold');
+                        this.player.popup(
+                            'Caixa Misteriosa!',
+                            `Você abriu uma Caixa Misteriosa e ganhou: ${reward.name}!`,
+                            '#FFD700',
+                            'heal'
+                        );
+                        this.player.notify(
+                            `Caixa Misteriosa aberta! Recompensa: ${reward.name}.`,
+                            'gold'
+                        );
                         break;
                     }
 
                     case 'tag': {
                         let tag = blocks.shift();
                         if (!tag)
-                            return this.player.notify('Uso: /buy tag <nomeDaTag> (ou /buy tag limpar para remover)');
+                            return this.player.notify(
+                                'Uso: /buy tag <nomeDaTag> (ou /buy tag limpar para remover)'
+                            );
 
                         if (tag.toLowerCase() === 'limpar' || tag.toLowerCase() === 'none') {
                             this.player.customTag = '';
@@ -164,7 +203,10 @@ export default class Commands {
                         }
 
                         if (this.player.cash < 200)
-                            return this.player.notify('Cash insuficiente. Preço: 200 Cash.', 'crimson');
+                            return this.player.notify(
+                                'Cash insuficiente. Preço: 200 Cash.',
+                                'crimson'
+                            );
 
                         let cleanTag = tag.trim().toUpperCase().slice(0, 10);
                         this.player.cash -= 200;
@@ -183,38 +225,52 @@ export default class Commands {
 
                         let cost = hours * 150;
                         if (this.player.cash < cost)
-                            return this.player.notify(`Cash insuficiente. Custo: ${cost} Cash para ${hours}h.`, 'crimson');
+                            return this.player.notify(
+                                `Cash insuficiente. Custo: ${cost} Cash para ${hours}h.`,
+                                'crimson'
+                            );
 
                         this.player.cash -= cost;
                         let now = Date.now();
-                        if (this.player.xpBoostUntil < now) {
+                        if (this.player.xpBoostUntil < now)
                             this.player.xpBoostUntil = now + hours * 3600 * 1000;
-                        } else {
-                            this.player.xpBoostUntil += hours * 3600 * 1000;
-                        }
+                        else this.player.xpBoostUntil += hours * 3600 * 1000;
 
                         this.player.save();
                         this.player.sync();
 
-                        let remainingHours = Math.ceil((this.player.xpBoostUntil - now) / (3600 * 1000));
-                        this.player.notify(`Bônus de 2x XP ativado! Tempo total restante: ${remainingHours} hora(s).`, 'gold');
+                        let remainingHours = Math.ceil(
+                            (this.player.xpBoostUntil - now) / (3600 * 1000)
+                        );
+                        this.player.notify(
+                            `Bônus de 2x XP ativado! Tempo total restante: ${remainingHours} hora(s).`,
+                            'gold'
+                        );
                         break;
                     }
 
                     case 'priority':
                     case 'vip': {
                         if (this.player.isPriority)
-                            return this.player.notify('Você já possui acesso prioritário permanente.');
+                            return this.player.notify(
+                                'Você já possui acesso prioritário permanente.'
+                            );
 
                         if (this.player.cash < 1000)
-                            return this.player.notify('Cash insuficiente. Preço: 1000 Cash.', 'crimson');
+                            return this.player.notify(
+                                'Cash insuficiente. Preço: 1000 Cash.',
+                                'crimson'
+                            );
 
                         this.player.cash -= 1000;
                         this.player.isPriority = true;
                         this.player.save();
                         this.player.sync();
 
-                        this.player.notify('Sua conta agora possui Fila de Entrada Prioritária Permanente!', 'gold');
+                        this.player.notify(
+                            'Sua conta agora possui Fila de Entrada Prioritária Permanente!',
+                            'gold'
+                        );
                         break;
                     }
 
@@ -481,9 +537,8 @@ export default class Commands {
         switch (command) {
             case 'addcash': {
                 let arg1 = blocks.shift()!,
-                    arg2 = blocks.shift()!;
-
-                let amount = parseInt(arg1),
+                    arg2 = blocks.shift()!,
+                    amount = parseInt(arg1),
                     targetName = arg2;
 
                 if (isNaN(amount)) {
@@ -505,8 +560,14 @@ export default class Commands {
                 targetPlayer.save();
                 targetPlayer.sync();
 
-                targetPlayer.notify(`Sua conta recebeu ${amount} de Cash! Saldo atual: ${targetPlayer.cash}`, 'gold');
-                this.player.notify(`Adicionado ${amount} de Cash para ${targetPlayer.username}. Saldo atual do alvo: ${targetPlayer.cash}`, 'gold');
+                targetPlayer.notify(
+                    `Sua conta recebeu ${amount} de Cash! Saldo atual: ${targetPlayer.cash}`,
+                    'gold'
+                );
+                this.player.notify(
+                    `Adicionado ${amount} de Cash para ${targetPlayer.username}. Saldo atual do alvo: ${targetPlayer.cash}`,
+                    'gold'
+                );
 
                 return;
             }
@@ -582,18 +643,16 @@ export default class Commands {
                 targetPlayer.inventory.add(item);
 
                 targetPlayer.notify(`Você recebeu ${count}x ${itemKey} de um administrador.`);
-                this.player.notify(
-                    `Entregue ${count}x ${itemKey} para ${targetPlayer.username}.`
-                );
+                this.player.notify(`Entregue ${count}x ${itemKey} para ${targetPlayer.username}.`);
 
                 return;
             }
 
             case 'clearinventory': {
-                let targetName = blocks.join(' ');
-                let targetPlayer = targetName
-                    ? this.world.getPlayerByName(targetName)
-                    : this.player;
+                let targetName = blocks.join(' '),
+                    targetPlayer = targetName
+                        ? this.world.getPlayerByName(targetName)
+                        : this.player;
 
                 if (!targetPlayer)
                     return this.player.notify(`Jogador ${targetName} não foi encontrado.`);
@@ -975,8 +1034,7 @@ export default class Commands {
 
                 if (movementSpeed > 10_000) movementSpeed = 2000;
 
-                if (movementSpeed < 75)
-                    movementSpeed = 75;
+                if (movementSpeed < 75) movementSpeed = 75;
 
                 this.player.overrideMovementSpeed = movementSpeed;
 
@@ -1362,13 +1420,65 @@ export default class Commands {
             }
 
             case 'setpet': {
-                let key = blocks.shift()!;
+                let key = blocks.shift()!,
+                    targetName = blocks.join(' ');
 
-                if (!key) return this.player.notify(`Malformed command, expected /setpet key`);
+                if (!key)
+                    return this.player.notify(
+                        'Formato incorreto. Uso: /setpet <petKey> [username]'
+                    );
 
-                this.player.setPet(key);
+                if (targetName) {
+                    let targetAsKey = this.world.getPlayerByName(key);
 
-                break;
+                    if (targetAsKey && !targetName.includes(' ')) {
+                        let possibleKey = targetName;
+                        key = possibleKey;
+                        targetName = targetAsKey.username;
+                    }
+                }
+
+                let target = targetName ? this.world.getPlayerByName(targetName) : this.player,
+                    petItems = Object.entries(Items).filter(([, data]) => data.type === 'pet'),
+                    petKeys = new Set([
+                        ...Object.keys(Mobs),
+                        ...petItems
+                            .map(([, data]) => (data as { pet?: string }).pet)
+                            .filter((pet): pet is string => !!pet)
+                    ]);
+
+                if (!target) return this.player.notify(`Jogador ${targetName} não foi encontrado.`);
+
+                if (!petKeys.has(key))
+                    return this.player.notify(`Pet '${key}' não existe. Use um key de mob ou pet.`);
+
+                let itemKey = `${key}pet`,
+                    petItem = new Item(itemKey, -1, -1, true, 1);
+
+                if (!petItem.exists)
+                    petItem = new Item(
+                        petItems.find(([, data]) => (data as { pet?: string }).pet === key)?.[0] ||
+                            '',
+                        -1,
+                        -1,
+                        true,
+                        1
+                    );
+
+                if (!petItem.exists)
+                    return this.player.notify(`Não foi possível criar o item do pet '${key}'.`);
+
+                if (!target.inventory.hasSpace()) return this.player.notify(`misc:NO_SPACE_PET`);
+
+                target.inventory.add(petItem);
+                target.notify(`O pet '${key}' foi colocado no seu inventário.`);
+
+                if (target !== this.player)
+                    this.player.notify(
+                        `Pet '${key}' colocado no inventário de ${target.username}.`
+                    );
+
+                return;
             }
 
             case 'opencrafting': {

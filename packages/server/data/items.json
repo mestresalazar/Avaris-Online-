@@ -9506,5 +9506,1034 @@
             "magic": 12
         },
         "projectileName": "iboarrow"
+    },
+    "batpet": {
+        "type": "pet",
+        "name": "Batterfly Pet",
+        "pet": "bat",
+        "description": "Um Batterfly que segue você como pet.",
+        "price": 1000
+    },
+    "crabpet": {
+        "type": "pet",
+        "name": "Crab Pet",
+        "pet": "crab",
+        "description": "Um Crab que segue você como pet.",
+        "price": 1000
+    },
+    "wizardpet": {
+        "type": "pet",
+        "name": "Wizard Pet",
+        "pet": "wizard",
+        "description": "Um Wizard que segue você como pet.",
+        "price": 1000
+    },
+    "goblinpet": {
+        "type": "pet",
+        "name": "Goblin Pet",
+        "pet": "goblin",
+        "description": "Um Goblin que segue você como pet.",
+        "price": 1000
+    },
+    "skeletonpet": {
+        "type": "pet",
+        "name": "Spooky Skeleton Pet",
+        "pet": "skeleton",
+        "description": "Um Spooky Skeleton que segue você como pet.",
+        "price": 1000
+    },
+    "ogrepet": {
+        "type": "pet",
+        "name": "Ogre Pet",
+        "pet": "ogre",
+        "description": "Um Ogre que segue você como pet.",
+        "price": 1000
+    },
+    "skeleton2pet": {
+        "type": "pet",
+        "name": "Scary Skeleton Pet",
+        "pet": "skeleton2",
+        "description": "Um Scary Skeleton que segue você como pet.",
+        "price": 1000
+    },
+    "snekpet": {
+        "type": "pet",
+        "name": "Snek Pet",
+        "pet": "snek",
+        "description": "Um Snek que segue você como pet.",
+        "price": 1000
+    },
+    "spectrepet": {
+        "type": "pet",
+        "name": "Spectre Pet",
+        "pet": "spectre",
+        "description": "Um Spectre que segue você como pet.",
+        "price": 1000
+    },
+    "lavaslimepet": {
+        "type": "pet",
+        "name": "Lava Slime Pet",
+        "pet": "lavaslime",
+        "description": "Um Lava Slime que segue você como pet.",
+        "price": 1000
+    },
+    "eyepet": {
+        "type": "pet",
+        "name": "Eye Pet",
+        "pet": "eye",
+        "description": "Um Eye que segue você como pet.",
+        "price": 1000
+    },
+    "deathknightpet": {
+        "type": "pet",
+        "name": "Death Knight Pet",
+        "pet": "deathknight",
+        "description": "Um Death Knight que segue você como pet.",
+        "price": 1000
+    },
+    "adhererpet": {
+        "type": "pet",
+        "name": "Dark Mage Pet",
+        "pet": "adherer",
+        "description": "Um Dark Mage que segue você como pet.",
+        "price": 1000
+    },
+    "regionhenchmanpet": {
+        "type": "pet",
+        "name": "Dark Region Henchman Pet",
+        "pet": "regionhenchman",
+        "description": "Um Dark Region Henchman que segue você como pet.",
+        "price": 1000
+    },
+    "angelpet": {
+        "type": "pet",
+        "name": "Angel Pet",
+        "pet": "angel",
+        "description": "Um Angel que segue você como pet.",
+        "price": 1000
+    },
+    "antpet": {
+        "type": "pet",
+        "name": "Worker Ant Pet",
+        "pet": "ant",
+        "description": "Um Worker Ant que segue você como pet.",
+        "price": 1000
+    },
+    "beetlepet": {
+        "type": "pet",
+        "name": "Beetle Pet",
+        "pet": "beetle",
+        "description": "Um Beetle que segue você como pet.",
+        "price": 1000
+    },
+    "cardpet": {
+        "type": "pet",
+        "name": "Poker Card Pet",
+        "pet": "card",
+        "description": "Um Poker Card que segue você como pet.",
+        "price": 1000
+    },
+    "card2pet": {
+        "type": "pet",
+        "name": "Another Card Pet",
+        "pet": "card2",
+        "description": "Um Another Card que segue você como pet.",
+        "price": 1000
+    },
+    "cowwarriorpet": {
+        "type": "pet",
+        "name": "Cow Warrior Pet",
+        "pet": "cowwarrior",
+        "description": "Um Cow Warrior que segue você como pet.",
+        "price": 1000
+    },
+    "roosterpet": {
+        "type": "pet",
+        "name": "Angry Rooster Pet",
+        "pet": "rooster",
+        "description": "Um Angry Rooster que segue você como pet.",
+        "price": 1000
+    },
+    "pirateskeletonpet": {
+        "type": "pet",
+        "name": "Pirate Skeleton Pet",
+        "pet": "pirateskeleton",
+        "description": "Um Pirate Skeleton que segue você como pet.",
+        "price": 1000
+    },
+    "greenpirateskeletonpet": {
+        "type": "pet",
+        "name": "Green Pirate Skeleton Pet",
+        "pet": "greenpirateskeleton",
+        "description": "Um Green Pirate Skeleton que segue você como pet.",
+        "price": 1000
+    },
+    "redpirateskeletonpet": {
+        "type": "pet",
+        "name": "Red Pirate Skeleton Pet",
+        "pet": "redpirateskeleton",
+        "description": "Um Red Pirate Skeleton que segue você como pet.",
+        "price": 1000
+    },
+    "blackpirateskeletonpet": {
+        "type": "pet",
+        "name": "Blue Pirate Skeleton Pet",
+        "pet": "blackpirateskeleton",
+        "description": "Um Blue Pirate Skeleton que segue você como pet.",
+        "price": 1000
+    },
+    "piratecaptainpet": {
+        "type": "pet",
+        "name": "Pirate Captain Pet",
+        "pet": "piratecaptain",
+        "description": "Um Pirate Captain que segue você como pet.",
+        "price": 1000
+    },
+    "blackwizardpet": {
+        "type": "pet",
+        "name": "Dark Wizard Pet",
+        "pet": "blackwizard",
+        "description": "Um Dark Wizard que segue você como pet.",
+        "price": 1000
+    },
+    "icewizardpet": {
+        "type": "pet",
+        "name": "Ice Wizard Pet",
+        "pet": "icewizard",
+        "description": "Um Ice Wizard que segue você como pet.",
+        "price": 1000
+    },
+    "babyspiderpet": {
+        "type": "pet",
+        "name": "Baby Spooder Pet",
+        "pet": "babyspider",
+        "description": "Um Baby Spooder que segue você como pet.",
+        "price": 1000
+    },
+    "spiderpet": {
+        "type": "pet",
+        "name": "Spooder Pet",
+        "pet": "spider",
+        "description": "Um Spooder que segue você como pet.",
+        "price": 1000
+    },
+    "poisonspiderpet": {
+        "type": "pet",
+        "name": "Poison Spooder Pet",
+        "pet": "poisonspider",
+        "description": "Um Poison Spooder que segue você como pet.",
+        "price": 1000
+    },
+    "firespiderpet": {
+        "type": "pet",
+        "name": "Fire Spooder Pet",
+        "pet": "firespider",
+        "description": "Um Fire Spooder que segue você como pet.",
+        "price": 1000
+    },
+    "blazespiderpet": {
+        "type": "pet",
+        "name": "Blaze Spooder Pet",
+        "pet": "blazespider",
+        "description": "Um Blaze Spooder que segue você como pet.",
+        "price": 1000
+    },
+    "hellspiderpet": {
+        "type": "pet",
+        "name": "Hell Spooder Pet",
+        "pet": "hellspider",
+        "description": "Um Hell Spooder que segue você como pet.",
+        "price": 1000
+    },
+    "bluepretapet": {
+        "type": "pet",
+        "name": "Blue Preta Pet",
+        "pet": "bluepreta",
+        "description": "Um Blue Preta que segue você como pet.",
+        "price": 1000
+    },
+    "cactuspet": {
+        "type": "pet",
+        "name": "Cactus Pet",
+        "pet": "cactus",
+        "description": "Um Cactus que segue você como pet.",
+        "price": 1000
+    },
+    "catpet": {
+        "type": "pet",
+        "name": "Cat Pet",
+        "pet": "cat",
+        "description": "Um Cat que segue você como pet.",
+        "price": 1000
+    },
+    "clampet": {
+        "type": "pet",
+        "name": "Clam Pet",
+        "pet": "clam",
+        "description": "Um Clam que segue você como pet.",
+        "price": 1000
+    },
+    "cobrapet": {
+        "type": "pet",
+        "name": "Cobra Pet",
+        "pet": "cobra",
+        "description": "Um Cobra que segue você como pet.",
+        "price": 1000
+    },
+    "crystalscorpionpet": {
+        "type": "pet",
+        "name": "Crystal Scorpion Pet",
+        "pet": "crystalscorpion",
+        "description": "Um Crystal Scorpion que segue você como pet.",
+        "price": 1000
+    },
+    "cursedhahoemaskpet": {
+        "type": "pet",
+        "name": "Cursed Hahoe Mask Pet",
+        "pet": "cursedhahoemask",
+        "description": "Um Cursed Hahoe Mask que segue você como pet.",
+        "price": 1000
+    },
+    "curseddjangseungpet": {
+        "type": "pet",
+        "name": "Cursed Djangseung Pet",
+        "pet": "curseddjangseung",
+        "description": "Um Cursed Djangseung que segue você como pet.",
+        "price": 1000
+    },
+    "darkogrepet": {
+        "type": "pet",
+        "name": "Dark Ogre Pet",
+        "pet": "darkogre",
+        "description": "Um Dark Ogre que segue você como pet.",
+        "price": 1000
+    },
+    "darkscorpionpet": {
+        "type": "pet",
+        "name": "Dark Scorpion Pet",
+        "pet": "darkscorpion",
+        "description": "Um Dark Scorpion que segue você como pet.",
+        "price": 1000
+    },
+    "darkskeletonpet": {
+        "type": "pet",
+        "name": "Dark Skeleton Pet",
+        "pet": "darkskeleton",
+        "description": "Um Dark Skeleton que segue você como pet.",
+        "price": 1000
+    },
+    "desertscorpionpet": {
+        "type": "pet",
+        "name": "Desert Scorpion Pet",
+        "pet": "desertscorpion",
+        "description": "Um Desert Scorpion que segue você como pet.",
+        "price": 1000
+    },
+    "devilkazyapet": {
+        "type": "pet",
+        "name": "Devil Blox Pet",
+        "pet": "devilkazya",
+        "description": "Um Devil Blox que segue você como pet.",
+        "price": 1000
+    },
+    "earthwormpet": {
+        "type": "pet",
+        "name": "Earth Worm Pet",
+        "pet": "earthworm",
+        "description": "Um Earth Worm que segue você como pet.",
+        "price": 1000
+    },
+    "flaredanceknightpet": {
+        "type": "pet",
+        "name": "Cursed Knight Pet",
+        "pet": "flaredanceknight",
+        "description": "Um Cursed Knight que segue você como pet.",
+        "price": 1000
+    },
+    "frogpet": {
+        "type": "pet",
+        "name": "Frog Pet",
+        "pet": "frog",
+        "description": "Um Frog que segue você como pet.",
+        "price": 1000
+    },
+    "ghostriderpet": {
+        "type": "pet",
+        "name": "Skeleton Knight Pet",
+        "pet": "ghostrider",
+        "description": "Um Skeleton Knight que segue você como pet.",
+        "price": 1000
+    },
+    "goldgolempet": {
+        "type": "pet",
+        "name": "Golden Golem Pet",
+        "pet": "goldgolem",
+        "description": "Um Golden Golem que segue você como pet.",
+        "price": 1000
+    },
+    "golempet": {
+        "type": "pet",
+        "name": "Golem Pet",
+        "pet": "golem",
+        "description": "Um Golem que segue você como pet.",
+        "price": 1000
+    },
+    "redfishpet": {
+        "type": "pet",
+        "name": "Red Fesh Pet",
+        "pet": "redfish",
+        "description": "Um Red Fesh que segue você como pet.",
+        "price": 1000
+    },
+    "yellowfishpet": {
+        "type": "pet",
+        "name": "Yellow Fesh Pet",
+        "pet": "yellowfish",
+        "description": "Um Yellow Fesh que segue você como pet.",
+        "price": 1000
+    },
+    "greenfishpet": {
+        "type": "pet",
+        "name": "Green Fesh Pet",
+        "pet": "greenfish",
+        "description": "Um Green Fesh que segue você como pet.",
+        "price": 1000
+    },
+    "hermitcrabpet": {
+        "type": "pet",
+        "name": "Hermit Crab Pet",
+        "pet": "hermitcrab",
+        "description": "Um Hermit Crab que segue você como pet.",
+        "price": 1000
+    },
+    "hobgoblinpet": {
+        "type": "pet",
+        "name": "Hobgoblin Pet",
+        "pet": "hobgoblin",
+        "description": "Um Hobgoblin que segue você como pet.",
+        "price": 1000
+    },
+    "hongcheolpet": {
+        "type": "pet",
+        "name": "Hong Chul Pet",
+        "pet": "hongcheol",
+        "description": "Um Hong Chul que segue você como pet.",
+        "price": 1000
+    },
+    "icegolempet": {
+        "type": "pet",
+        "name": "Ice Golem Pet",
+        "pet": "icegolem",
+        "description": "Um Ice Golem que segue você como pet.",
+        "price": 1000
+    },
+    "iceknightpet": {
+        "type": "pet",
+        "name": "Ice Knight Pet",
+        "pet": "iceknight",
+        "description": "Um Ice Knight que segue você como pet.",
+        "price": 1000
+    },
+    "icevulturepet": {
+        "type": "pet",
+        "name": "Ice Vulture Pet",
+        "pet": "icevulture",
+        "description": "Um Ice Vulture que segue você como pet.",
+        "price": 1000
+    },
+    "infectedguardpet": {
+        "type": "pet",
+        "name": "Infected Guard Pet",
+        "pet": "infectedguard",
+        "description": "Um Infected Guard que segue você como pet.",
+        "price": 1000
+    },
+    "ironogrepet": {
+        "type": "pet",
+        "name": "Iron Ogre Pet",
+        "pet": "ironogre",
+        "description": "Um Iron Ogre que segue você como pet.",
+        "price": 1000
+    },
+    "livingarmorpet": {
+        "type": "pet",
+        "name": "Living armor Pet",
+        "pet": "livingarmor",
+        "description": "Um Living armor que segue você como pet.",
+        "price": 1000
+    },
+    "mantispet": {
+        "type": "pet",
+        "name": "Praying Mantis Pet",
+        "pet": "mantis",
+        "description": "Um Praying Mantis que segue você como pet.",
+        "price": 1000
+    },
+    "mermaidpet": {
+        "type": "pet",
+        "name": "Mermaid Pet",
+        "pet": "mermaid",
+        "description": "Um Mermaid que segue você como pet.",
+        "price": 1000
+    },
+    "mimicpet": {
+        "type": "pet",
+        "name": "Mimic Pet",
+        "pet": "mimic",
+        "description": "Um Mimic que segue você como pet.",
+        "price": 1000
+    },
+    "miniiceknight1pet": {
+        "type": "pet",
+        "name": "Mini Ice Knight Pet",
+        "pet": "miniiceknight1",
+        "description": "Um Mini Ice Knight que segue você como pet.",
+        "price": 1000
+    },
+    "miniiceknight2pet": {
+        "type": "pet",
+        "name": "Mini Ice Knight Pet",
+        "pet": "miniiceknight2",
+        "description": "Um Mini Ice Knight que segue você como pet.",
+        "price": 1000
+    },
+    "miniiceknight3pet": {
+        "type": "pet",
+        "name": "Mini Ice Knight Pet",
+        "pet": "miniiceknight3",
+        "description": "Um Mini Ice Knight que segue você como pet.",
+        "price": 1000
+    },
+    "miniiceknight4pet": {
+        "type": "pet",
+        "name": "Mini Ice Knight Pet",
+        "pet": "miniiceknight4",
+        "description": "Um Mini Ice Knight que segue você como pet.",
+        "price": 1000
+    },
+    "miniiceknight5pet": {
+        "type": "pet",
+        "name": "Mini Ice Knight Pet",
+        "pet": "miniiceknight5",
+        "description": "Um Mini Ice Knight que segue você como pet.",
+        "price": 1000
+    },
+    "miniknight1pet": {
+        "type": "pet",
+        "name": "Mini Knight Pet",
+        "pet": "miniknight1",
+        "description": "Um Mini Knight que segue você como pet.",
+        "price": 1000
+    },
+    "miniknight2pet": {
+        "type": "pet",
+        "name": "Mini Knight Pet",
+        "pet": "miniknight2",
+        "description": "Um Mini Knight que segue você como pet.",
+        "price": 1000
+    },
+    "miniknight3pet": {
+        "type": "pet",
+        "name": "Mini Knight Pet",
+        "pet": "miniknight3",
+        "description": "Um Mini Knight que segue você como pet.",
+        "price": 1000
+    },
+    "miniknight4pet": {
+        "type": "pet",
+        "name": "Mini Knight Pet",
+        "pet": "miniknight4",
+        "description": "Um Mini Knight que segue você como pet.",
+        "price": 1000
+    },
+    "miniknight5pet": {
+        "type": "pet",
+        "name": "Mini Knight Pet",
+        "pet": "miniknight5",
+        "description": "Um Mini Knight que segue você como pet.",
+        "price": 1000
+    },
+    "miniknight6pet": {
+        "type": "pet",
+        "name": "Mini Knight Pet",
+        "pet": "miniknight6",
+        "description": "Um Mini Knight que segue você como pet.",
+        "price": 1000
+    },
+    "miniemperorpet": {
+        "type": "pet",
+        "name": "Mini Emperor Pet",
+        "pet": "miniemperor",
+        "description": "Um Mini Emperor que segue você como pet.",
+        "price": 1000
+    },
+    "oldogrepet": {
+        "type": "pet",
+        "name": "Old Ogre Pet",
+        "pet": "oldogre",
+        "description": "Um Old Ogre que segue você como pet.",
+        "price": 1000
+    },
+    "orcpet": {
+        "type": "pet",
+        "name": "Orc Pet",
+        "pet": "orc",
+        "description": "Um Orc que segue você como pet.",
+        "price": 1000
+    },
+    "infectedvillagerpet": {
+        "type": "pet",
+        "name": "Infected Villager Pet",
+        "pet": "infectedvillager",
+        "description": "Um Infected Villager que segue você como pet.",
+        "price": 1000
+    },
+    "penguinpet": {
+        "type": "pet",
+        "name": "Penguin Pet",
+        "pet": "penguin",
+        "description": "Um Penguin que segue você como pet.",
+        "price": 1000
+    },
+    "pierrotpet": {
+        "type": "pet",
+        "name": "Clown Pet",
+        "pet": "pierrot",
+        "description": "Um Clown que segue você como pet.",
+        "price": 1000
+    },
+    "pinkelfpet": {
+        "type": "pet",
+        "name": "Pink Elf Pet",
+        "pet": "pinkelf",
+        "description": "Um Pink Elf que segue você como pet.",
+        "price": 1000
+    },
+    "pretapet": {
+        "type": "pet",
+        "name": "Preta Pet",
+        "pet": "preta",
+        "description": "Um Preta que segue você como pet.",
+        "price": 1000
+    },
+    "purplepretapet": {
+        "type": "pet",
+        "name": "Purple Preta Pet",
+        "pet": "purplepreta",
+        "description": "Um Purple Preta que segue você como pet.",
+        "price": 1000
+    },
+    "greencockroachpet": {
+        "type": "pet",
+        "name": "Green Cockroach Pet",
+        "pet": "greencockroach",
+        "description": "Um Green Cockroach que segue você como pet.",
+        "price": 1000
+    },
+    "redcockroachpet": {
+        "type": "pet",
+        "name": "Red Cockroach Pet",
+        "pet": "redcockroach",
+        "description": "Um Red Cockroach que segue você como pet.",
+        "price": 1000
+    },
+    "redelfpet": {
+        "type": "pet",
+        "name": "Red Elf Pet",
+        "pet": "redelf",
+        "description": "Um Red Elf que segue você como pet.",
+        "price": 1000
+    },
+    "guardswordpet": {
+        "type": "pet",
+        "name": "Guard Pet",
+        "pet": "guardsword",
+        "description": "Um Guard que segue você como pet.",
+        "price": 1000
+    },
+    "guardmacepet": {
+        "type": "pet",
+        "name": "Guard Pet",
+        "pet": "guardmace",
+        "description": "Um Guard que segue você como pet.",
+        "price": 1000
+    },
+    "redguardpet": {
+        "type": "pet",
+        "name": "Bandit Pet",
+        "pet": "redguard",
+        "description": "Um Bandit que segue você como pet.",
+        "price": 1000
+    },
+    "redmousepet": {
+        "type": "pet",
+        "name": "Red Mouse Pet",
+        "pet": "redmouse",
+        "description": "Um Red Mouse que segue você como pet.",
+        "price": 1000
+    },
+    "rhaphidophoridaepet": {
+        "type": "pet",
+        "name": "Cricket Pet",
+        "pet": "rhaphidophoridae",
+        "description": "Um Cricket que segue você como pet.",
+        "price": 1000
+    },
+    "rudolfpet": {
+        "type": "pet",
+        "name": "Raindeer Pet",
+        "pet": "rudolf",
+        "description": "Um Raindeer que segue você como pet.",
+        "price": 1000
+    },
+    "santaelfpet": {
+        "type": "pet",
+        "name": "Santa's Elf Pet",
+        "pet": "santaelf",
+        "description": "Um Santa's Elf que segue você como pet.",
+        "price": 1000
+    },
+    "scorpionpet": {
+        "type": "pet",
+        "name": "Scorpion Pet",
+        "pet": "scorpion",
+        "description": "Um Scorpion que segue você como pet.",
+        "price": 1000
+    },
+    "skyelfpet": {
+        "type": "pet",
+        "name": "Sky Elf Pet",
+        "pet": "skyelf",
+        "description": "Um Sky Elf que segue você como pet.",
+        "price": 1000
+    },
+    "slimepet": {
+        "type": "pet",
+        "name": "Slime Pet",
+        "pet": "slime",
+        "description": "Um Slime que segue você como pet.",
+        "price": 1000
+    },
+    "smalldevilpet": {
+        "type": "pet",
+        "name": "Corrupted Bat Pet",
+        "pet": "smalldevil",
+        "description": "Um Corrupted Bat que segue você como pet.",
+        "price": 1000
+    },
+    "snowelfpet": {
+        "type": "pet",
+        "name": "Snow Elf Pet",
+        "pet": "snowelf",
+        "description": "Um Snow Elf que segue você como pet.",
+        "price": 1000
+    },
+    "snowmanpet": {
+        "type": "pet",
+        "name": "Snowman Pet",
+        "pet": "snowman",
+        "description": "Um Snowman que segue você como pet.",
+        "price": 1000
+    },
+    "snowman2pet": {
+        "type": "pet",
+        "name": "Snowman Pet",
+        "pet": "snowman2",
+        "description": "Um Snowman que segue você como pet.",
+        "price": 1000
+    },
+    "rabbitmanpet": {
+        "type": "pet",
+        "name": "The Rabbit Man Pet",
+        "pet": "rabbitman",
+        "description": "Um The Rabbit Man que segue você como pet.",
+        "price": 1000
+    },
+    "snowrabbitpet": {
+        "type": "pet",
+        "name": "Snow Rabbit Pet",
+        "pet": "snowrabbit",
+        "description": "Um Snow Rabbit que segue você como pet.",
+        "price": 1000
+    },
+    "snowwolfpet": {
+        "type": "pet",
+        "name": "Snow Wolf Pet",
+        "pet": "snowwolf",
+        "description": "Um Snow Wolf que segue você como pet.",
+        "price": 1000
+    },
+    "icegoblinpet": {
+        "type": "pet",
+        "name": "Frost Goblin Pet",
+        "pet": "icegoblin",
+        "description": "Um Frost Goblin que segue você como pet.",
+        "price": 1000
+    },
+    "soldierantpet": {
+        "type": "pet",
+        "name": "Soldier Ant Pet",
+        "pet": "soldierant",
+        "description": "Um Soldier Ant que segue você como pet.",
+        "price": 1000
+    },
+    "soybeanbugpet": {
+        "type": "pet",
+        "name": "Soy Bean Bug Pet",
+        "pet": "soybeanbug",
+        "description": "Um Soy Bean Bug que segue você como pet.",
+        "price": 1000
+    },
+    "suicideghostpet": {
+        "type": "pet",
+        "name": "Ghost Pet",
+        "pet": "suicideghost",
+        "description": "Um Ghost que segue você como pet.",
+        "price": 1000
+    },
+    "vulturepet": {
+        "type": "pet",
+        "name": "Vulture Pet",
+        "pet": "vulture",
+        "description": "Um Vulture que segue você como pet.",
+        "price": 1000
+    },
+    "whitebearpet": {
+        "type": "pet",
+        "name": "Molar Bear Pet",
+        "pet": "whitebear",
+        "description": "Um Molar Bear que segue você como pet.",
+        "price": 1000
+    },
+    "whitemousepet": {
+        "type": "pet",
+        "name": "Mouse Pet",
+        "pet": "whitemouse",
+        "description": "Um Mouse que segue você como pet.",
+        "price": 1000
+    },
+    "whitetigerpet": {
+        "type": "pet",
+        "name": "Tiger Pet",
+        "pet": "whitetiger",
+        "description": "Um Tiger que segue você como pet.",
+        "price": 1000
+    },
+    "wolfpet": {
+        "type": "pet",
+        "name": "Wolf Pet",
+        "pet": "wolf",
+        "description": "Um Wolf que segue você como pet.",
+        "price": 1000
+    },
+    "darkwolfpet": {
+        "type": "pet",
+        "name": "Dark Wolf Pet",
+        "pet": "darkwolf",
+        "description": "Um Dark Wolf que segue você como pet.",
+        "price": 1000
+    },
+    "yellowbatpet": {
+        "type": "pet",
+        "name": "Mutated Bat Pet",
+        "pet": "yellowbat",
+        "description": "Um Mutated Bat que segue você como pet.",
+        "price": 1000
+    },
+    "paladinpet": {
+        "type": "pet",
+        "name": "Paladin Pet",
+        "pet": "paladin",
+        "description": "Um Paladin que segue você como pet.",
+        "price": 1000
+    },
+    "yellowmousepet": {
+        "type": "pet",
+        "name": "Yellow Mouse Pet",
+        "pet": "yellowmouse",
+        "description": "Um Yellow Mouse que segue você como pet.",
+        "price": 1000
+    },
+    "yellowpretapet": {
+        "type": "pet",
+        "name": "Yellow Preta Pet",
+        "pet": "yellowpreta",
+        "description": "Um Yellow Preta que segue você como pet.",
+        "price": 1000
+    },
+    "zombiepet": {
+        "type": "pet",
+        "name": "Zombie Pet",
+        "pet": "zombie",
+        "description": "Um Zombie que segue você como pet.",
+        "price": 1000
+    },
+    "brownmousepet": {
+        "type": "pet",
+        "name": "Brown Mouse Pet",
+        "pet": "brownmouse",
+        "description": "Um Brown Mouse que segue você como pet.",
+        "price": 1000
+    },
+    "picklemobpet": {
+        "type": "pet",
+        "name": "Sea Cucumber Pet",
+        "pet": "picklemob",
+        "description": "Um Sea Cucumber que segue você como pet.",
+        "price": 1000
+    },
+    "iceratpet": {
+        "type": "pet",
+        "name": "Ice Rat Pet",
+        "pet": "icerat",
+        "description": "Um Ice Rat que segue você como pet.",
+        "price": 1000
+    },
+    "icebatpet": {
+        "type": "pet",
+        "name": "Frozen Bat Pet",
+        "pet": "icebat",
+        "description": "Um Frozen Bat que segue você como pet.",
+        "price": 1000
+    },
+    "icecrabpet": {
+        "type": "pet",
+        "name": "Ice Crab Pet",
+        "pet": "icecrab",
+        "description": "Um Ice Crab que segue você como pet.",
+        "price": 1000
+    },
+    "skeletonkingpet": {
+        "type": "pet",
+        "name": "Skeleton King Pet",
+        "pet": "skeletonking",
+        "description": "Um Skeleton King que segue você como pet.",
+        "price": 1000
+    },
+    "ogrelordpet": {
+        "type": "pet",
+        "name": "Ogre Lord Pet",
+        "pet": "ogrelord",
+        "description": "Um Ogre Lord que segue você como pet.",
+        "price": 1000
+    },
+    "hellhoundpet": {
+        "type": "pet",
+        "name": "Hellhound Pet",
+        "pet": "hellhound",
+        "description": "Um Hellhound que segue você como pet.",
+        "price": 1000
+    },
+    "windguardianpet": {
+        "type": "pet",
+        "name": "Wind Guardian Pet",
+        "pet": "windguardian",
+        "description": "Um Wind Guardian que segue você como pet.",
+        "price": 1000
+    },
+    "lightningguardianpet": {
+        "type": "pet",
+        "name": "Lightning Guardian Pet",
+        "pet": "lightningguardian",
+        "description": "Um Lightning Guardian que segue você como pet.",
+        "price": 1000
+    },
+    "darkregionpet": {
+        "type": "pet",
+        "name": "Tenebris Pet",
+        "pet": "darkregion",
+        "description": "Um Tenebris que segue você como pet.",
+        "price": 1000
+    },
+    "darkregionillusionpet": {
+        "type": "pet",
+        "name": "Tenebris Pet",
+        "pet": "darkregionillusion",
+        "description": "Um Tenebris que segue você como pet.",
+        "price": 1000
+    },
+    "miniseadragonpet": {
+        "type": "pet",
+        "name": "Mini Sea Dragon Pet",
+        "pet": "miniseadragon",
+        "description": "Um Mini Sea Dragon que segue você como pet.",
+        "price": 1000
+    },
+    "forestdragonpet": {
+        "type": "pet",
+        "name": "Forest Dragon Pet",
+        "pet": "forestdragon",
+        "description": "Um Forest Dragon que segue você como pet.",
+        "price": 1000
+    },
+    "enelpet": {
+        "type": "pet",
+        "name": "Lucendi Pet",
+        "pet": "enel",
+        "description": "Um Lucendi que segue você como pet.",
+        "price": 1000
+    },
+    "seadragonpet": {
+        "type": "pet",
+        "name": "Sea Dragon Pet",
+        "pet": "seadragon",
+        "description": "Um Sea Dragon que segue você como pet.",
+        "price": 1000
+    },
+    "minidragonpet": {
+        "type": "pet",
+        "name": "Mini Dragon Pet",
+        "pet": "minidragon",
+        "description": "Um Mini Dragon que segue você como pet.",
+        "price": 1000
+    },
+    "queenantpet": {
+        "type": "pet",
+        "name": "Queen Ant Pet",
+        "pet": "queenant",
+        "description": "Um Queen Ant que segue você como pet.",
+        "price": 1000
+    },
+    "skydinosaurpet": {
+        "type": "pet",
+        "name": "Fulgur Pet",
+        "pet": "skydinosaur",
+        "description": "Um Fulgur que segue você como pet.",
+        "price": 1000
+    },
+    "squidpet": {
+        "type": "pet",
+        "name": "Great Squid Pet",
+        "pet": "squid",
+        "description": "Um Great Squid que segue você como pet.",
+        "price": 1000
+    },
+    "snowladypet": {
+        "type": "pet",
+        "name": "Queen of Snow Pet",
+        "pet": "snowlady",
+        "description": "Um Queen of Snow que segue você como pet.",
+        "price": 1000
+    },
+    "frostqueenpet": {
+        "type": "pet",
+        "name": "Frost Queen Pet",
+        "pet": "frostqueen",
+        "description": "Um Frost Queen que segue você como pet.",
+        "price": 1000
+    },
+    "eliminatorpet": {
+        "type": "pet",
+        "name": "Eliminator Pet",
+        "pet": "eliminator",
+        "description": "Um Eliminator que segue você como pet.",
+        "price": 1000
+    },
+    "santapet": {
+        "type": "pet",
+        "name": "Santa Pet",
+        "pet": "santa",
+        "description": "Um Santa que segue você como pet.",
+        "price": 1000
     }
 }

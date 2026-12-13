@@ -53,13 +53,15 @@ test('draws the guild tag below unchanged name and level positions', () => {
     assert.equal(withoutGuild.length, 2);
 });
 
-test('only colors the name of another member of the same guild green', () => {
+test('keeps player names neutral and colors only guild names green or red', () => {
     let ally = render('guild', 'Guild Name', 'guild'),
         enemy = render('other', 'Other Guild', 'guild'),
         unguilded = render('', '', '');
 
-    assert.equal(ally[0][5], '#00ff00');
+    assert.equal(ally[0][5], 'white');
     assert.equal(ally[1][5], 'white');
+    assert.equal(ally[2][5], '#00ff00');
     assert.equal(enemy[0][5], 'white');
+    assert.equal(enemy[2][5], '#ff0000');
     assert.equal(unguilded[0][5], 'white');
 });

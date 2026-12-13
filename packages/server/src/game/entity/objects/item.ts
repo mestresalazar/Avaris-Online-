@@ -147,6 +147,7 @@ export default class Item extends Entity {
         this.smallBowl = this.data.smallBowl || this.smallBowl;
         this.mediumBowl = this.data.mediumBowl || this.mediumBowl;
         this.pet = this.data.pet || this.pet;
+        if (this.pet) this.interactable = true;
 
         if (this.data.plugin) this.loadPlugin();
     }
