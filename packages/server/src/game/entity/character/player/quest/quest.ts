@@ -597,7 +597,7 @@ export default abstract class Quest {
                 task: '',
                 subStages: [],
                 npc: '',
-                mob: '',
+                mob: [],
                 mobCountRequirement: 0,
                 itemRequirements: [],
                 itemRewards: [],

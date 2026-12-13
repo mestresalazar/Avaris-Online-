@@ -188,6 +188,14 @@ export default class Quests {
     }
 
     /**
+     * Backwards-compatible lookup that returns the first active quest for a mob.
+     */
+
+    public getQuestFromMob(mob: Mob): Quest | undefined {
+        return this.getQuestsFromMob(mob)[0];
+    }
+
+    /**
      * Checks if the player has finished the tutorial.
      * @returns True if the tutorial cannot be found otherwise whether or not the quest is finished.
      */
