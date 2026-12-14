@@ -170,12 +170,21 @@ export default class Settings extends Menu {
      */
 
     private handleJoystickEnabled(): void {
-        if (isMobile()) {
+        let mobileViewport =
+            isMobile() ||
+            window.matchMedia('(pointer: coarse)').matches ||
+            window.innerWidth <= 844,
+            joystickOption = document.querySelector<HTMLElement>(
+                '#joystick-enabled-checkbox'
+            )!;
+
+        if (mobileViewport) {
+            joystickOption.hidden = false;
             this.game.storage.setJoyStickEnabled(this.joystickEnabledCheckbox.checked);
 
             if (this.joystickEnabledCheckbox.checked) this.game.joystick.show();
             else this.game.joystick.hide();
-        } else document.querySelector<HTMLElement>('#joystick-enabled-checkbox')!.hidden = true;
+        } else joystickOption.hidden = true;
     }
 
     /**

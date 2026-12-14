@@ -9,20 +9,80 @@ export default class JoystickController {
 
     private position!: Position;
     private direction!: Position;
+    private dragging = false;
     private lastDestination = '';
     private lastMoveTime = 0;
     private frame = 0;
+    private pointerId: number | undefined;
+    private pointerDragging = false;
     /** Whether or not the joystick is being moving. */
     private moving = false;
 
     public constructor(public game: Game) {
+        this.container.addEventListener('mousedown', (event) => {
+            if (event.button !== 0) return;
+            this.dragging = true;
+            this.handle.classList.add('active');
+            this.onPoint(event.clientX, event.clientY);
+        });
+
+        window.addEventListener('mousemove', (event) => {
+            if (!this.dragging) return;
+            this.onPoint(event.clientX, event.clientY);
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!this.dragging) return;
+            this.dragging = false;
+            this.onTouchEnd();
+        });
+
         this.container.addEventListener('touchstart', (event) => {
+            if (this.pointerDragging) return;
             this.handle.classList.add('active');
             this.onTouch(event);
         });
-        this.container.addEventListener('touchmove', this.onTouch.bind(this));
-        this.container.addEventListener('touchend', this.onTouchEnd.bind(this));
-        this.container.addEventListener('touchcancel', this.onTouchEnd.bind(this));
+        window.addEventListener('touchmove', (event) => {
+            if (!this.pointerDragging) this.onTouch(event);
+        });
+        window.addEventListener('touchend', () => {
+            if (!this.pointerDragging) this.onTouchEnd();
+        });
+        window.addEventListener('touchcancel', () => {
+            if (!this.pointerDragging) this.onTouchEnd();
+        });
+
+        this.container.addEventListener('pointerdown', (event) => {
+            if (event.pointerType === 'mouse') return;
+
+            this.pointerDragging = true;
+            this.pointerId = event.pointerId;
+            try {
+                this.container.setPointerCapture?.(event.pointerId);
+            } catch {}
+            this.handle.classList.add('active');
+            this.onPointer(event);
+        });
+
+        window.addEventListener('pointermove', (event) => {
+            if (!this.pointerDragging || event.pointerId !== this.pointerId) return;
+            if (event.pointerType === 'mouse') return;
+            this.onPointer(event);
+        });
+
+        window.addEventListener('pointerup', (event) => {
+            if (!this.pointerDragging || event.pointerId !== this.pointerId) return;
+            this.pointerDragging = false;
+            this.pointerId = undefined;
+            this.onTouchEnd();
+        });
+
+        window.addEventListener('pointercancel', (event) => {
+            if (!this.pointerDragging || event.pointerId !== this.pointerId) return;
+            this.pointerDragging = false;
+            this.pointerId = undefined;
+            this.onTouchEnd();
+        });
     }
 
     /**
@@ -47,8 +107,16 @@ export default class JoystickController {
      */
 
     private onTouch(event: TouchEvent) {
-        let [{ clientX, clientY }] = event.touches,
-            { left, top, width, height } = this.container.getBoundingClientRect(),
+        let [{ clientX, clientY }] = event.touches;
+        this.onPoint(clientX, clientY);
+    }
+
+    private onPointer(event: PointerEvent) {
+        this.onPoint(event.clientX, event.clientY);
+    }
+
+    private onPoint(clientX: number, clientY: number) {
+        let { left, top, width, height } = this.container.getBoundingClientRect(),
             // Calculate the distance from the center of the joystick (both from 0 to 1).
             dx = Math.max(0, Math.min(1, (clientX - left) / width)),
             dy = Math.max(0, Math.min(1, (clientY - top) / height)),
@@ -123,25 +191,8 @@ export default class JoystickController {
             now = performance.now();
 
         if (this.moving && now - this.lastMoveTime >= 160) {
-            // Project a short continuous path ahead instead of repeatedly issuing
-            // the same adjacent tile while the stick remains in one direction. Stop
-            // the projection on the first active door so the server sees its exact tile.
-            let lookAhead = 3,
-                gridX: number,
-                gridY: number;
-
-            for (let step = 1; step <= lookAhead; step++) {
-                let doorX = player.gridX + this.position.x * step,
-                    doorY = player.gridY + this.position.y * step;
-
-                if (map.isDoor(doorX, doorY)) {
-                    lookAhead = step;
-                    break;
-                }
-            }
-
-            gridX = player.gridX + this.position.x * lookAhead;
-            gridY = player.gridY + this.position.y * lookAhead;
+            let gridX = player.gridX + this.position.x,
+                gridY = player.gridY + this.position.y;
 
             let destination = `${gridX}:${gridY}`,
                 x = gridX * map.tileSize,
