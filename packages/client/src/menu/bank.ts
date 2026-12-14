@@ -50,7 +50,7 @@ export default class Bank extends Menu {
             this.bankList.append(slot);
         }
 
-        for (let i = 0; i < Modules.Constants.INVENTORY_SIZE; i++) {
+        for (let i = 0; i < Modules.Constants.INVENTORY_SIZE_WITH_PAGE_2; i++) {
             let slot = this.createDraggableSlot(
                 i,
                 Modules.ContainerType.Inventory,

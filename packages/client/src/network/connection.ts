@@ -1287,6 +1287,10 @@ export default class Connection {
                     this.game.player.cash = info.cash;
                     this.menu.getStore().updateCashCount();
                 }
+                if (info.hasInventoryPage2 !== undefined)
+                    this.menu.getInventory().setSecondPageUnlocked(info.hasInventoryPage2);
+                if (info.inventorySlots !== undefined)
+                    this.menu.getInventory().batch(info.inventorySlots);
                 if (info.items === undefined && info.key === undefined) break;
                 return this.menu.getStore().update(info);
             }

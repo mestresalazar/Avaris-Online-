@@ -41,6 +41,13 @@ export default abstract class Container {
         for (let i = 0; i < size; i++) this.slots.push(new Slot(i));
     }
 
+    public resize(size: number): void {
+        if (size <= this.size) return;
+
+        for (let i = this.size; i < size; i++) this.slots.push(new Slot(i));
+        this.size = size;
+    }
+
     /**
      * Fill each slot with manual data from the database.
      * @param items List of container items to load.

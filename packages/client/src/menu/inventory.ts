@@ -9,6 +9,7 @@ import { Modules, Opcodes } from '@kaetram/common/network';
 import type Actions from './actions';
 import type { SlotData } from '@kaetram/common/types/slot';
 import type { Bonuses, Enchantments, Stats } from '@kaetram/common/types/item';
+import type Game from '../game';
 
 type SelectCallback = (opcode: Opcodes.Container, fromIndex: number, value?: number) => void;
 type BatchCallback = () => void;
@@ -32,6 +33,12 @@ export default class Inventory extends Menu {
 
     private list: HTMLUListElement = document.querySelector('#inventory-container > ul')!;
     private goldCount: HTMLElement = document.querySelector('#inventory-gold-count')!;
+    private pagePrevButton: HTMLElement = document.querySelector('#inventory-page-prev')!;
+    private pageNextButton: HTMLElement = document.querySelector('#inventory-page-next')!;
+    private pageButtons: HTMLElement = document.querySelector('#inventory-page-buttons')!;
+
+    private inventoryPage = 1;
+    private hasSecondPage = false;
 
     // Used for when we open the action menu interface.
     private selectedSlot = -1;
@@ -39,10 +46,19 @@ export default class Inventory extends Menu {
     private selectCallback?: SelectCallback;
     private batchCallback?: BatchCallback;
 
-    public constructor(private actions: Actions) {
+    public constructor(
+        private actions: Actions,
+        private game: Game
+    ) {
         super('#inventory', undefined, '#inventory-button');
 
         this.load();
+        this.pagePrevButton?.addEventListener('click', () => {
+            if (this.hasSecondPage && this.inventoryPage !== 1) this.showPage(1);
+        });
+        this.pageNextButton?.addEventListener('click', () => {
+            if (this.hasSecondPage && this.inventoryPage !== 2) this.showPage(2);
+        });
 
         this.actions.onButton((action: Modules.MenuActions) => this.handleAction(action));
         this.actions.onDrop((count: number) => this.handleDrop(count));
@@ -58,8 +74,45 @@ export default class Inventory extends Menu {
         if (!this.list) return log.error(`Could not create the skeleton for the inventory.`);
 
         // Create slots based on the constants.
-        for (let i = 0; i < Modules.Constants.INVENTORY_SIZE; i++)
+        for (let i = 0; i < Modules.Constants.INVENTORY_SIZE_WITH_PAGE_2; i++)
             this.list.append(this.createSlot(i));
+
+        this.showPage(1);
+    }
+
+    public setSecondPageUnlocked(unlocked: boolean): void {
+        this.hasSecondPage = unlocked;
+        if (!unlocked) this.showPage(1);
+        if (this.pageButtons) this.pageButtons.hidden = !unlocked;
+        this.updatePageButtons();
+    }
+
+    private showPage(page: number): void {
+        this.inventoryPage = page;
+        let start = (page - 1) * Modules.Constants.INVENTORY_PAGE_SIZE,
+            end = start + Modules.Constants.INVENTORY_PAGE_SIZE;
+
+        for (let i = 0; i < this.list.children.length; i++) {
+            let slot = this.list.children[i] as HTMLElement;
+            slot.hidden = i < start || i >= end;
+        }
+
+        this.updatePageButtons();
+    }
+
+    private updatePageButtons(): void {
+        if (this.pageButtons) this.pageButtons.hidden = !this.hasSecondPage;
+        if (this.pagePrevButton)
+            this.pagePrevButton.classList.toggle(
+                'disabled',
+                !this.hasSecondPage || this.inventoryPage === 1
+            );
+
+        if (this.pageNextButton)
+            this.pageNextButton.classList.toggle(
+                'disabled',
+                !this.hasSecondPage || this.inventoryPage === 2
+            );
     }
 
     /**
@@ -102,6 +155,33 @@ export default class Inventory extends Menu {
 
     private handleAction(menuAction: Modules.MenuActions): void {
         if (menuAction === Modules.MenuActions.DropMany) return this.actions.showDropDialog();
+
+        if (
+            menuAction === Modules.MenuActions.MoveToPage1 ||
+            menuAction === Modules.MenuActions.MoveToPage2
+        ) {
+            let targetPage = menuAction === Modules.MenuActions.MoveToPage1 ? 1 : 2,
+                start = (targetPage - 1) * Modules.Constants.INVENTORY_PAGE_SIZE,
+                end = start + Modules.Constants.INVENTORY_PAGE_SIZE,
+                targetIndex = -1;
+
+            if (!this.hasSecondPage) {
+                this.actions.hide();
+                return;
+            }
+
+            for (let i = start; i < end; i++)
+                if (this.isEmpty(this.getElement(i))) {
+                    targetIndex = i;
+                    break;
+                }
+
+            if (targetIndex < 0) targetIndex = start;
+            this.swap(this.selectedSlot, targetIndex);
+            this.showPage(targetPage);
+            this.actions.hide();
+            return;
+        }
 
         this.selectCallback?.(Util.getContainerAction(menuAction)!, this.selectedSlot, 1);
 
@@ -212,6 +292,12 @@ export default class Inventory extends Menu {
         actions.push(Modules.MenuActions.DropOne);
 
         if (element.count! > 1) actions.push(Modules.MenuActions.DropMany);
+        if (this.hasSecondPage)
+            actions.push(
+                this.inventoryPage === 1
+                    ? Modules.MenuActions.MoveToPage2
+                    : Modules.MenuActions.MoveToPage1
+            );
 
         this.actions.show(
             actions,

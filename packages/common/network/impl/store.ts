@@ -3,6 +3,7 @@ import Packet from '../packet';
 import { Packets } from '@kaetram/common/network';
 
 import type { Opcodes } from '@kaetram/common/network';
+import type { SlotData } from '@kaetram/common/types/slot';
 
 /// INFO FROM THE STORE JSON ///
 
@@ -44,6 +45,8 @@ export interface StorePacketData {
     key?: string;
     currency?: string;
     cash?: number;
+    hasInventoryPage2?: boolean;
+    inventorySlots?: SlotData[];
     item?: SerializedStoreItem; // Used for selecting items.
     items?: SerializedStoreItem[]; // Used for batch data.
 }

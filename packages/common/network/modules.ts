@@ -108,7 +108,9 @@ export enum MenuActions {
     Potion = 'potion',
     Follow = 'follow',
     Examine = 'examine',
-    AddFriend = 'addfriend'
+    AddFriend = 'addfriend',
+    MoveToPage1 = 'move-page-1',
+    MoveToPage2 = 'move-page-2'
 }
 
 export enum InteractActions {}
@@ -620,8 +622,10 @@ export enum BannerCrests {
 export const Constants = {
     MAX_STACK: 2_147_483_647, // Maximum default stack size for a stackable item.
     MAX_LEVEL: 120, // Maximum attainable level.
-    INVENTORY_SIZE: 25, // Maximum inventory size
-    BANK_SIZE: 420, // Maximum bank size
+    INVENTORY_SIZE: 25, // Maximum inventory size per page
+    INVENTORY_PAGE_SIZE: 25, // Slots shown on each inventory page
+    INVENTORY_SIZE_WITH_PAGE_2: 50, // Maximum inventory size after page 2 is purchased
+    BANK_SIZE: 840, // Maximum personal bank size (2x original)
     DROP_PROBABILITY: 100_000, // 1 in 100000
     MAX_PROFESSION_LEVEL: 99, // Totally not influenced by another game lol
     HEAL_RATE: 7000, // healing every 7 seconds

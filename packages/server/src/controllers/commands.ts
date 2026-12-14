@@ -82,6 +82,91 @@ export default class Commands {
                 );
             }
 
+            case 'buyinventorypage2': {
+                if (this.player.hasInventoryPage2)
+                    return this.player.notify('A 2ª página da mochila já está desbloqueada.');
+                if (this.player.cash < 500)
+                    return this.player.notify('Cash insuficiente. Preço: 500 Cash.', 'crimson');
+                if (!this.player.buyInventoryPage2(500))
+                    return this.player.notify(
+                        'Não foi possível desbloquear a 2ª página.',
+                        'crimson'
+                    );
+                break;
+            }
+
+            case 'buywing': {
+                let wingKey = blocks.shift()?.toLowerCase(),
+                    wingKeys = [
+                        'wings',
+                        'wingsdark',
+                        'wingsred',
+                        'wingsyellow',
+                        'wingsblue',
+                        'wingsgreen',
+                        'wingspurple',
+                        'wingsorange',
+                        'wingscyan'
+                    ];
+                if (!wingKey || !wingKeys.includes(wingKey))
+                    return this.player.notify('Essa asa não existe na loja.');
+                if (this.player.cash < 1000)
+                    return this.player.notify('Cash insuficiente. Preço: 1000 Cash.', 'crimson');
+                if (!this.player.inventory.hasSpace())
+                    return this.player.notify('Seu inventário está cheio!', 'crimson');
+                let wingItem = new Item(wingKey, -1, -1, true, 1);
+                if (!wingItem.exists) return this.player.notify('Essa asa não existe no jogo.');
+                if (!this.player.spendCash(1000))
+                    return this.player.notify('Não foi possível processar o pagamento.');
+                this.player.inventory.add(wingItem);
+                this.player.handler.syncInventory();
+                this.player.notify(
+                    `Asa '${
+                        (Items as { [key: string]: { name?: string } })[wingKey]?.name || wingKey
+                    }' comprada por 1000 Cash!`,
+                    'gold'
+                );
+                break;
+            }
+
+            case 'buypet': {
+                let petKey = blocks.shift()?.toLowerCase(),
+                    petPrices: { [key: string]: number } = {
+                        rat: 500,
+                        bat: 500,
+                        goblin: 500,
+                        skeleton: 500,
+                        ogre: 500,
+                        spectre: 1000,
+                        skeletonking: 1000,
+                        ogrelord: 1000,
+                        queenant: 1500,
+                        piratecaptain: 1500
+                    };
+                if (!petKey || !petPrices[petKey])
+                    return this.player.notify('Esse pet não está na loja.');
+                let price = petPrices[petKey];
+                if (this.player.cash < price)
+                    return this.player.notify(
+                        `Cash insuficiente. Preço: ${price} Cash.`,
+                        'crimson'
+                    );
+                if (!this.player.inventory.hasSpace())
+                    return this.player.notify('Seu inventário está cheio!', 'crimson');
+                let petItem = new Item(`${petKey}pet`, -1, -1, true, 1);
+                if (!petItem.exists)
+                    return this.player.notify(`O pet '${petKey}' não existe no jogo.`);
+                if (!this.player.spendCash(price))
+                    return this.player.notify('Não foi possível processar o pagamento.');
+                this.player.inventory.add(petItem);
+                this.player.handler.syncInventory();
+                this.player.notify(
+                    `Pet '${petKey}' comprado por ${price} Cash e colocado no inventário!`,
+                    'gold'
+                );
+                break;
+            }
+
             case 'buy':
             case 'loja': {
                 let option = blocks.shift()?.toLowerCase();
@@ -104,6 +189,24 @@ export default class Commands {
                     this.player.notify(
                         '/buy priority (1000 Cash) - Fila de entrada prioritária permanente'
                     );
+                    this.player.notify(
+                        '/buy inventorypage2 (500 Cash) - Desbloquear a 2ª página da mochila'
+                    );
+                    this.player.notify('/buy wing <chave> (1000 Cash) - Comprar uma asa');
+                    this.player.notify('/buy pet <chave> (500/1000/1500 Cash) - Comprar um pet');
+                    return;
+                }
+
+                if (option === 'inventorypage2' || option === 'mochilapagina2') {
+                    if (this.player.hasInventoryPage2)
+                        return this.player.notify('A 2ª página da mochila já está desbloqueada.');
+                    if (this.player.cash < 500)
+                        return this.player.notify('Cash insuficiente. Preço: 500 Cash.', 'crimson');
+                    if (!this.player.buyInventoryPage2(500))
+                        return this.player.notify(
+                            'Não foi possível desbloquear a 2ª página.',
+                            'crimson'
+                        );
                     return;
                 }
 
@@ -323,6 +426,122 @@ export default class Commands {
 
                         this.player.notify(
                             'Sua conta agora possui Fila de Entrada Prioritária Permanente!',
+                            'gold'
+                        );
+                        break;
+                    }
+
+                    case 'inventorypage2':
+                    case 'mochilapagina2': {
+                        if (this.player.hasInventoryPage2)
+                            return this.player.notify(
+                                'A 2ª página da mochila já está desbloqueada.'
+                            );
+
+                        if (this.player.cash < 500)
+                            return this.player.notify(
+                                'Cash insuficiente. Preço: 500 Cash.',
+                                'crimson'
+                            );
+
+                        if (!this.player.buyInventoryPage2(500))
+                            return this.player.notify(
+                                'Não foi possível desbloquear a 2ª página.',
+                                'crimson'
+                            );
+                        break;
+                    }
+
+                    case 'wing':
+                    case 'asa': {
+                        let wingKey = blocks.shift()?.toLowerCase(),
+                            wingKeys = [
+                                'wings',
+                                'wingsdark',
+                                'wingsred',
+                                'wingsyellow',
+                                'wingsblue',
+                                'wingsgreen',
+                                'wingspurple',
+                                'wingsorange',
+                                'wingscyan'
+                            ];
+
+                        if (!wingKey)
+                            return this.player.notify(
+                                'Uso: /buy wing <wings|wingsdark|wingsred|wingsyellow|wingsblue|wingsgreen|wingspurple|wingsorange|wingscyan>'
+                            );
+
+                        if (!wingKeys.includes(wingKey))
+                            return this.player.notify('Essa asa não existe na loja.');
+
+                        if (this.player.cash < 1000)
+                            return this.player.notify(
+                                'Cash insuficiente. Preço: 1000 Cash.',
+                                'crimson'
+                            );
+
+                        let wingItem = new Item(wingKey, -1, -1, true, 1);
+                        if (!wingItem.exists)
+                            return this.player.notify('Essa asa não existe no jogo.');
+                        if (!this.player.inventory.hasSpace())
+                            return this.player.notify('Seu inventário está cheio!', 'crimson');
+                        if (!this.player.spendCash(1000))
+                            return this.player.notify('Não foi possível processar o pagamento.');
+
+                        this.player.inventory.add(wingItem);
+                        this.player.handler.syncInventory();
+                        this.player.notify(
+                            `Asa '${
+                                (Items as { [key: string]: { name?: string } })[wingKey]?.name ||
+                                wingKey
+                            }' comprada por 1000 Cash!`,
+                            'gold'
+                        );
+                        break;
+                    }
+
+                    case 'pet': {
+                        let petKey = blocks.shift()?.toLowerCase(),
+                            petPrices: { [key: string]: number } = {
+                                rat: 500,
+                                bat: 500,
+                                goblin: 500,
+                                skeleton: 500,
+                                ogre: 500,
+                                spectre: 1000,
+                                skeletonking: 1000,
+                                ogrelord: 1000,
+                                queenant: 1500,
+                                piratecaptain: 1500
+                            };
+
+                        if (!petKey)
+                            return this.player.notify(
+                                'Uso: /buy pet <rat|bat|goblin|skeleton|ogre|spectre|skeletonking|ogrelord|queenant|piratecaptain>'
+                            );
+
+                        let price = petPrices[petKey];
+                        if (!price) return this.player.notify('Esse pet não está na loja.');
+                        if (this.player.cash < price)
+                            return this.player.notify(
+                                `Cash insuficiente. Preço: ${price} Cash.`,
+                                'crimson'
+                            );
+                        if (!this.player.inventory.hasSpace())
+                            return this.player.notify('Seu inventário está cheio!', 'crimson');
+
+                        let itemKey = `${petKey}pet`,
+                            petItem = new Item(itemKey, -1, -1, true, 1);
+                        if (!petItem.exists)
+                            return this.player.notify(`O pet '${petKey}' não existe no jogo.`);
+                        if (!this.player.spendCash(price))
+                            return this.player.notify('Não foi possível processar o pagamento.');
+
+                        this.player.inventory.add(petItem);
+                        this.player.handler.syncInventory();
+                        this.player.notify(
+                            `Pet '${petKey}' comprado por ${price} Cash e colocado no inventário!`,
                             'gold'
                         );
                         break;
@@ -703,6 +922,7 @@ export default class Commands {
                     return this.player.notify(`Item com a chave '${itemKey}' não existe.`);
 
                 targetPlayer.inventory.add(item);
+                targetPlayer.handler.syncInventory();
 
                 targetPlayer.notify(`Você recebeu ${count}x ${itemKey} de um administrador.`);
                 this.player.notify(`Entregue ${count}x ${itemKey} para ${targetPlayer.username}.`);
@@ -743,6 +963,7 @@ export default class Commands {
                 item.count = count;
 
                 this.player.inventory.add(item);
+                this.player.handler.syncInventory();
 
                 return;
             }

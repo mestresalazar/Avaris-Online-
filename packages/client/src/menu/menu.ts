@@ -13,7 +13,7 @@ export default abstract class Menu {
     protected button: HTMLElement;
 
     // Callback sent to the controller to close other menus.
-    private showCallback?: () => void;
+    private showCallbacks: (() => void)[] = [];
 
     /**
      * Initializes the menu container using the provided container name string.
@@ -92,7 +92,7 @@ export default abstract class Menu {
         _var5?: unknown,
         _var6?: unknown
     ): void {
-        this.showCallback?.();
+        for (let callback of this.showCallbacks) callback();
 
         this.button?.classList.add('active');
 
@@ -147,6 +147,6 @@ export default abstract class Menu {
      */
 
     public onShow(callback: () => void): void {
-        this.showCallback = callback;
+        this.showCallbacks.push(callback);
     }
 }

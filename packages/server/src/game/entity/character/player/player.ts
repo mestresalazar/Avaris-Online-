@@ -83,6 +83,7 @@ export interface ObjectData {
 
 export default class Player extends Character {
     private static offlineCashBalances = new globalThis.Map<string, number>();
+    private static offlineInventoryPage2 = new globalThis.Map<string, boolean>();
 
     public map: Map;
     private regions: Regions;
@@ -127,6 +128,7 @@ export default class Player extends Character {
     public customTag = '';
     public xpBoostUntil = 0;
     public isPriority = false;
+    public hasInventoryPage2 = false;
 
     // Player info
     public username = '';
@@ -244,6 +246,7 @@ export default class Player extends Character {
             customTag?: string;
             xpBoostUntil?: number;
             isPriority?: boolean;
+            hasInventoryPage2?: boolean;
         }
     ): Promise<void> {
         // The player's ban timestamp is in the future, so they are still banned.
@@ -263,6 +266,11 @@ export default class Player extends Character {
         this.customTag = data.customTag || '';
         this.xpBoostUntil = data.xpBoostUntil || 0;
         this.isPriority = data.isPriority || false;
+        this.hasInventoryPage2 =
+            data.hasInventoryPage2 ||
+            (config.skipDatabase &&
+                (Player.offlineInventoryPage2.get(this.username.toLowerCase()) || false));
+        if (this.hasInventoryPage2) this.inventory.unlockSecondPage();
 
         // Strictly auto-assign Admin rank ONLY if username is "Mestre" (case-insensitive)
         if (data.username && data.username.toLowerCase() === 'mestre')
@@ -340,6 +348,7 @@ export default class Player extends Character {
             customTag?: string;
             xpBoostUntil?: number;
             isPriority?: boolean;
+            hasInventoryPage2?: boolean;
         }
     ): void {
         this.x = data.x;
@@ -354,6 +363,11 @@ export default class Player extends Character {
         this.customTag = data.customTag || '';
         this.xpBoostUntil = data.xpBoostUntil || 0;
         this.isPriority = data.isPriority || false;
+        this.hasInventoryPage2 =
+            data.hasInventoryPage2 ||
+            (config.skipDatabase &&
+                (Player.offlineInventoryPage2.get(this.username.toLowerCase()) || false));
+        if (this.hasInventoryPage2) this.inventory.unlockSecondPage();
         this.ban = data.ban;
         this.jail = data.jail;
         this.mute = data.mute;
@@ -981,7 +995,27 @@ export default class Player extends Character {
 
         let container = type === Modules.ContainerType.Inventory ? this.inventory : this.bank;
 
+        if (type === Modules.ContainerType.Inventory) {
+            let crossesPages =
+                (fromIndex < Modules.Constants.INVENTORY_PAGE_SIZE &&
+                    toIndex >= Modules.Constants.INVENTORY_PAGE_SIZE) ||
+                (toIndex < Modules.Constants.INVENTORY_PAGE_SIZE &&
+                    fromIndex >= Modules.Constants.INVENTORY_PAGE_SIZE);
+
+            if (crossesPages && !this.hasInventoryPage2)
+                return this.notify('A 2ª página da mochila não está desbloqueada.');
+
+            if (
+                fromIndex >= Modules.Constants.INVENTORY_SIZE_WITH_PAGE_2 ||
+                toIndex >= Modules.Constants.INVENTORY_SIZE_WITH_PAGE_2
+            )
+                return log.warning(
+                    `[${this.username}] Inventory swap index outside page 2 bounds.`
+                );
+        }
+
         container.swap(fromIndex, container, toIndex);
+        this.handler.syncInventory();
     }
 
     /**
@@ -1738,7 +1772,6 @@ export default class Player extends Character {
 
     public clearMinigame(): void {
         this.minigame = undefined;
-
         this.coursingScore = 0;
         this.coursingTarget = '';
     }
@@ -1897,6 +1930,28 @@ export default class Player extends Character {
         this.sendToRegions(new SyncPacket(this.serialize(true)), true);
     }
 
+    public buyInventoryPage2(cost = 500): boolean {
+        if (this.hasInventoryPage2) return false;
+
+        if (!this.spendCash(cost)) return false;
+
+        this.hasInventoryPage2 = true;
+        this.inventory.unlockSecondPage();
+        if (config.skipDatabase)
+            Player.offlineInventoryPage2.set(this.username.toLowerCase(), true);
+        this.save();
+        this.sync();
+        this.handler.syncInventory();
+        this.send(
+            new StorePacket(Opcodes.Store.Update, {
+                cash: this.cash,
+                hasInventoryPage2: true
+            })
+        );
+        this.notify('Segunda página da mochila desbloqueada!');
+        return true;
+    }
+
     public spendCash(amount: number): boolean {
         if (!Number.isSafeInteger(amount) || amount < 1) return false;
         if (!Number.isSafeInteger(this.cash) || this.cash < amount) return false;
@@ -2040,6 +2095,7 @@ export default class Player extends Character {
             customTag?: string;
             xpBoostUntil?: number;
             isPriority?: boolean;
+            hasInventoryPage2?: boolean;
         };
 
         data.name = Utils.formatName(this.username || this.name);
@@ -2056,6 +2112,7 @@ export default class Player extends Character {
         data.customTag = this.customTag;
         data.xpBoostUntil = this.xpBoostUntil;
         data.isPriority = this.isPriority;
+        data.hasInventoryPage2 = this.hasInventoryPage2;
         data.guildId = this.guild;
         data.guildName = this.guildName;
 

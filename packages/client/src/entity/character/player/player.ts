@@ -44,6 +44,7 @@ export default class Player extends Character {
     public customTag = '';
     public xpBoostUntil = 0;
     public isPriority = false;
+    public hasInventoryPage2 = false;
 
     public rank: Modules.Ranks = Modules.Ranks.None;
     public crown: Modules.Crowns = Modules.Crowns.None;
@@ -125,6 +126,10 @@ export default class Player extends Character {
         if (data.customTag !== undefined) this.customTag = data.customTag;
         if (data.xpBoostUntil !== undefined) this.xpBoostUntil = data.xpBoostUntil;
         if (data.isPriority !== undefined) this.isPriority = data.isPriority;
+        if (data.hasInventoryPage2 !== undefined) {
+            this.hasInventoryPage2 = data.hasInventoryPage2;
+            this.game?.menu?.inventory?.setSecondPageUnlocked(data.hasInventoryPage2);
+        }
         if (data.guildId !== undefined) this.guildId = data.guildId;
         if (data.guildName !== undefined) this.guildName = data.guildName;
 

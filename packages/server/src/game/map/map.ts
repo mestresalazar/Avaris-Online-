@@ -83,6 +83,9 @@ export default class Map {
 
         // Iterate through the doors in the map.
         for (let door of map.areas.doors) {
+            // The Secret Agent cave is temporarily closed and must never be registered.
+            if (door.id === 399 || door.id === 400) continue;
+
             // Skip if the door does not have a destination.
             if (!door.destination) continue;
 

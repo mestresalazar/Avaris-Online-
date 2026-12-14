@@ -45,6 +45,7 @@ export interface PlayerInfo {
     lastGlobalChat: number;
     guild: string;
     pet: string;
+    hasInventoryPage2?: boolean;
     resetToken?: ResetToken;
 }
 
@@ -359,6 +360,7 @@ export default class Creator {
             lastGlobalChat: player.lastGlobalChat,
             guild: player.guild,
             pet: player.pet ? player.pet.key : '',
+            hasInventoryPage2: player.hasInventoryPage2,
             resetToken: undefined // Save token as undefined to prevent it from being saved.
         };
     }

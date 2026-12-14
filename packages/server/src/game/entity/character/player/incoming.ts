@@ -210,16 +210,20 @@ export default class Incoming {
             if (password) this.player.password = password.slice(0, 64);
             if (email) this.player.email = email;
 
-            // Reject connection if player is already logged in.
-            if (this.world.isOnline(this.player.username))
-                return this.connection.reject('loggedin');
-
-            // Proceed directly to login with default player data if skip database is present.
+            // In local/offline mode the connection itself is the player data source.
+            // It must bypass the duplicate-online lookup, which can match the
+            // newly registered connection before the player is loaded.
             if (config.skipDatabase) {
                 this.player.load(Creator.serialize(this.player));
                 if (opcode === Opcodes.Login.Register) this.player.giveStarterItems();
+                this.player.authenticated = true;
                 return;
             }
+
+            // Reject connection if player is already logged in.
+            let onlinePlayer = this.world.getPlayerByName(this.player.username);
+            if (onlinePlayer && onlinePlayer !== this.player)
+                return this.connection.reject('loggedin');
         }
 
         // Handle login for each particular case.
@@ -279,9 +283,10 @@ export default class Incoming {
         this.player.welcome();
 
         // A secondary check after the player has fully loaded in.
-        this.world.api.isPlayerOnline(this.player.username, (online: boolean) => {
-            if (online) this.player.connection.reject('loggedin');
-        });
+        if (!config.skipDatabase)
+            this.world.api.isPlayerOnline(this.player.username, (online: boolean) => {
+                if (online) this.player.connection.reject('loggedin');
+            });
     }
 
     /**

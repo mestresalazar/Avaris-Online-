@@ -32,7 +32,7 @@ export default class MenuController {
     private warp: Warp = new Warp();
     private crafting: Crafting;
 
-    private inventory: Inventory;
+    public inventory: Inventory;
     private bank: Bank;
     public store: Store;
     private profile: Profile;
@@ -58,7 +58,7 @@ export default class MenuController {
 
     public constructor(private game: Game) {
         this.crafting = new Crafting(game.player);
-        this.inventory = new Inventory(this.actions);
+        this.inventory = new Inventory(this.actions, game);
         this.bank = new Bank(this.inventory);
         this.store = new Store(this.inventory, game);
         this.profile = new Profile(game.player);

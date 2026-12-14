@@ -116,6 +116,7 @@ export default {
 
         // Use the last block as the key if we are extracting a key path.
         if (blocks.length > 1) itemKey = blocks.at(-1)!;
+        if (itemKey === 'inventorypage') itemKey = 'book';
 
         return `url("/img/sprites/items/${itemKey}.png")`;
     },

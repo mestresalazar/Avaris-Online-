@@ -56,6 +56,8 @@ export default class Store extends Menu {
         super('#store', '#close-store', '#shop-button');
 
         this.resize();
+        this.inventory.setSecondPageUnlocked(!!this.game.player.hasInventoryPage2);
+        this.onShow(() => this.update(this.getCashShopData()));
 
         this.sellSlot.addEventListener('click', this.synchronize.bind(this));
         this.confirmSell.addEventListener('click', this.sell.bind(this));
@@ -64,7 +66,7 @@ export default class Store extends Menu {
         this.buyAccept.addEventListener('click', this.handleBuy.bind(this));
 
         // Create the slot elements for the inventory container.
-        for (let i = 0; i < Modules.Constants.INVENTORY_SIZE; i++)
+        for (let i = 0; i < Modules.Constants.INVENTORY_SIZE_WITH_PAGE_2; i++)
             this.inventoryList.append(
                 Util.createSlot(Modules.ContainerType.Inventory, i, this.select.bind(this))
             );
@@ -88,17 +90,67 @@ export default class Store extends Menu {
      */
 
     public getCashShopData(): StorePacketData {
-        return {
-            key: 'cashshop',
-            currency: 'Cash',
-            cash: this.game?.player?.cash || 0,
-            items: [
+        let wings = [
+                ['wings', 'Wings'],
+                ['wingsdark', 'Dark Wings'],
+                ['wingsred', 'Red Wings'],
+                ['wingsyellow', 'Yellow Wings'],
+                ['wingsblue', 'Blue Wings'],
+                ['wingsgreen', 'Green Wings'],
+                ['wingspurple', 'Purple Wings'],
+                ['wingsorange', 'Orange Wings'],
+                ['wingscyan', 'Cyan Wings']
+            ],
+            pets: [string, string, number][] = [
+                ['rat', 'Rat Pet', 500],
+                ['bat', 'Bat Pet', 500],
+                ['goblin', 'Goblin Pet', 500],
+                ['skeleton', 'Skeleton Pet', 500],
+                ['ogre', 'Ogre Pet', 500],
+                ['spectre', 'Spectre Pet', 1000],
+                ['skeletonking', 'Skeleton King Pet', 1000],
+                ['ogrelord', 'Ogre Lord Pet', 1000],
+                ['queenant', 'Queen Ant Pet', 1500],
+                ['piratecaptain', 'Pirate Captain Pet', 1500]
+            ],
+            items: { index: number; key: string; name: string; price: number; count: number }[] = [
                 { index: 0, key: 'gold', name: 'Caixa Misteriosa', price: 100, count: 1 },
                 { index: 1, key: 'book', name: 'Mudança de Nome', price: 500, count: 1 },
                 { index: 2, key: 'token', name: 'Tag Customizada', price: 200, count: 1 },
                 { index: 3, key: 'speedpotion', name: '2x XP Boost (1h)', price: 150, count: 1 },
-                { index: 4, key: 'artistcrown', name: 'Fila Prioritária', price: 1000, count: 1 }
-            ]
+                { index: 4, key: 'artistcrown', name: 'Fila Prioritária', price: 1000, count: 1 },
+                {
+                    index: 5,
+                    key: 'inventorypage',
+                    name: '2ª Página da Mochila',
+                    price: 500,
+                    count: 1
+                }
+            ];
+
+        for (let [offset, wing] of wings.entries())
+            items.push({
+                index: 6 + offset,
+                key: wing[0],
+                name: wing[1],
+                price: 1000,
+                count: 1
+            });
+
+        for (let [offset, pet] of pets.entries())
+            items.push({
+                index: 15 + offset,
+                key: `${pet[0]}pet`,
+                name: pet[1],
+                price: pet[2],
+                count: 1
+            });
+
+        return {
+            key: 'cashshop',
+            currency: 'Cash',
+            cash: this.game?.player?.cash || 0,
+            items
         };
     }
 
@@ -162,7 +214,7 @@ export default class Store extends Menu {
      */
 
     private buy(index: number, count = 1): void {
-        if (this.key === 'cashshop') {
+        if (this.key === 'cashshop' || this.currency === 'Cash') {
             switch (index) {
                 case 0: {
                     this.game.socket.send(Packets.Chat, ['/buy mysterybox']);
@@ -182,6 +234,15 @@ export default class Store extends Menu {
                 }
                 case 4: {
                     this.game.socket.send(Packets.Chat, ['/buy priority']);
+                    break;
+                }
+                case 5: {
+                    this.selectCallback?.(Opcodes.Store.Buy, this.key, index, count);
+                    break;
+                }
+                default: {
+                    if (index >= 5 && index <= 24)
+                        this.selectCallback?.(Opcodes.Store.Buy, this.key, index, count);
                     break;
                 }
             }
@@ -380,6 +441,40 @@ export default class Store extends Menu {
 
         listElement.addEventListener('click', () => {
             this.selectedBuyIndex = index;
+
+            if (this.key === 'cashshop' || this.currency === 'Cash') {
+                switch (index) {
+                    case 0: {
+                        this.game.socket.send(Packets.Chat, ['/buy mysterybox']);
+                        return;
+                    }
+                    case 1: {
+                        this.game.socket.send(Packets.Chat, ['/buy namechange']);
+                        return;
+                    }
+                    case 2: {
+                        this.game.socket.send(Packets.Chat, ['/buy tag']);
+                        return;
+                    }
+                    case 3: {
+                        this.game.socket.send(Packets.Chat, ['/buy xpboost 1']);
+                        return;
+                    }
+                    case 4: {
+                        this.game.socket.send(Packets.Chat, ['/buy priority']);
+                        return;
+                    }
+                    case 5: {
+                        this.selectCallback?.(Opcodes.Store.Buy, this.key, index, 1);
+                        return;
+                    }
+                }
+
+                if (index >= 5 && index <= 24) {
+                    this.selectCallback?.(Opcodes.Store.Buy, this.key, index, 1);
+                    return;
+                }
+            }
 
             this.showBuyDialog();
         });

@@ -11,6 +11,10 @@ export default class Inventory extends Container {
         super(Modules.ContainerType.Inventory, size);
     }
 
+    public unlockSecondPage(): void {
+        this.resize(Modules.Constants.INVENTORY_SIZE_WITH_PAGE_2);
+    }
+
     /**
      * Override for the container `add` function where we send a notification.
      * @param item The item to add to the container.

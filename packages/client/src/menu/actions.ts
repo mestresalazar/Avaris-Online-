@@ -167,6 +167,23 @@ export default class Actions extends Menu {
             this.list.append(element);
         }
 
+        if (
+            menuAction === Modules.MenuActions.MoveToPage1 ||
+            menuAction === Modules.MenuActions.MoveToPage2
+        ) {
+            element.textContent = '';
+            element.className = 'action-button';
+            element.classList.add(
+                menuAction === Modules.MenuActions.MoveToPage2 ? 'action-equip' : 'action-drop-one'
+            );
+            let label =
+                menuAction === Modules.MenuActions.MoveToPage1
+                    ? 'Mover para Página 1'
+                    : 'Mover para Página 2';
+            element.setAttribute('aria-label', label);
+            element.setAttribute('title', label);
+        }
+
         // Assign an action when the element is clicked.
         element.addEventListener('click', (e) => {
             e.preventDefault();

@@ -179,6 +179,8 @@ export default class Stores {
     public purchase(player: Player, storeKey: string, index: number, count = 1): void {
         if (!this.verifyStore(player, storeKey)) return;
 
+        if (storeKey === 'cashshop') return this.purchaseCashShop(player, index, count);
+
         let store = this.stores[storeKey],
             item = store.items[index];
 
@@ -239,6 +241,156 @@ export default class Stores {
         );
         // Sync up new store data to all players.
         this.updatePlayers(storeKey);
+    }
+
+    /**
+     * Handles purchases for the in-game premium cash shop. The premium shop is
+     * not backed by an NPC store entry, so it validates product indexes and
+     * prices on the server instead of trusting serialized client data.
+     */
+
+    private purchaseCashShop(player: Player, index: number, count = 1): void {
+        log.info(
+            `[CASH-SHOP] ${player.username} attempted premium purchase index=${index}, cash=${player.cash}.`
+        );
+
+        if (player.isHollowAdmin()) return player.notify('store:HOLLOW_ADMIN');
+        if (player.isCheater()) return player.notify('store:CHEATER');
+
+        if (index === 5) {
+            if (player.hasInventoryPage2)
+                return player.notify('A 2ª página da mochila já está desbloqueada.');
+            if (player.cash < 500)
+                return player.notify('Cash insuficiente. Preço: 500 Cash.', 'crimson');
+
+            if (!player.buyInventoryPage2(500))
+                return player.notify('Não foi possível desbloquear a 2ª página.', 'crimson');
+            return;
+        }
+
+        let wingKeys = [
+                'wings',
+                'wingsdark',
+                'wingsred',
+                'wingsyellow',
+                'wingsblue',
+                'wingsgreen',
+                'wingspurple',
+                'wingsorange',
+                'wingscyan'
+            ],
+            petKeys = [
+                'rat',
+                'bat',
+                'goblin',
+                'skeleton',
+                'ogre',
+                'spectre',
+                'skeletonking',
+                'ogrelord',
+                'queenant',
+                'piratecaptain'
+            ],
+            petPrices = [500, 500, 500, 500, 500, 1000, 1000, 1000, 1500, 1500];
+
+        if (index >= 6 && index <= 14) {
+            let key = wingKeys[index - 6],
+                wing = new Item(key, -1, -1, true, 1),
+                purchaseCount = Number.isSafeInteger(count) ? Math.max(1, Math.min(count, 50)) : 1;
+
+            if (!wing.exists) return player.notify('Essa asa não existe no jogo.', 'crimson');
+            if (!player.inventory.hasSpace(purchaseCount))
+                return player.notify('Seu inventário está cheio!', 'crimson');
+            if (player.cash < 1000 * purchaseCount)
+                return player.notify(
+                    `Cash insuficiente. Preço: ${1000 * purchaseCount} Cash.`,
+                    'crimson'
+                );
+
+            let delivered = 0;
+            for (let i = 0; i < purchaseCount; i++) {
+                let wingToAdd = new Item(key, -1, -1, true, 1);
+                if (player.inventory.add(wingToAdd) > 0) delivered++;
+            }
+
+            if (delivered < 1) return player.notify('Seu inventário está cheio!', 'crimson');
+
+            if (!player.spendCash(1000 * delivered)) {
+                for (let i = 0; i < delivered; i++) player.inventory.removeItem(wing.key, 1);
+                return player.notify('Não foi possível processar o pagamento.', 'crimson');
+            }
+
+            player.handler.syncInventory();
+            player.send(
+                new StorePacket(Opcodes.Store.Update, {
+                    cash: player.cash,
+                    inventorySlots: player.inventory.serialize(true).slots
+                })
+            );
+            log.info(
+                `[CASH-SHOP] ${player.username} delivered ${wing.key}; inventory=${JSON.stringify(
+                    player.inventory
+                        .serialize(true)
+                        .slots.filter((slot) => slot.key)
+                        .map((slot) => `${slot.index}:${slot.key}:${slot.count}`)
+                )}`
+            );
+            player.notify(`Asa '${wing.name}' comprada por ${1000 * delivered} Cash!`, 'gold');
+            return;
+        }
+
+        if (index >= 15 && index <= 24) {
+            let offset = index - 15,
+                key = petKeys[offset],
+                price = petPrices[offset],
+                pet = new Item(`${key}pet`, -1, -1, true, 1),
+                purchaseCount = Number.isSafeInteger(count) ? Math.max(1, Math.min(count, 50)) : 1;
+
+            if (!pet.exists) return player.notify(`O pet '${key}' não existe no jogo.`, 'crimson');
+            if (!player.inventory.hasSpace(purchaseCount))
+                return player.notify('Seu inventário está cheio!', 'crimson');
+            if (player.cash < price * purchaseCount)
+                return player.notify(
+                    `Cash insuficiente. Preço: ${price * purchaseCount} Cash.`,
+                    'crimson'
+                );
+
+            let delivered = 0;
+            for (let i = 0; i < purchaseCount; i++) {
+                let petToAdd = new Item(`${key}pet`, -1, -1, true, 1);
+                if (player.inventory.add(petToAdd) > 0) delivered++;
+            }
+            if (delivered < 1) return player.notify('Seu inventário está cheio!', 'crimson');
+            if (!player.spendCash(price * delivered)) {
+                for (let i = 0; i < delivered; i++) player.inventory.removeItem(pet.key, 1);
+                return player.notify('Não foi possível processar o pagamento.', 'crimson');
+            }
+
+            player.handler.syncInventory();
+            player.send(
+                new StorePacket(Opcodes.Store.Update, {
+                    cash: player.cash,
+                    inventorySlots: player.inventory.serialize(true).slots
+                })
+            );
+            log.info(
+                `[CASH-SHOP] ${player.username} delivered ${pet.key}; inventory=${JSON.stringify(
+                    player.inventory
+                        .serialize(true)
+                        .slots.filter((slot) => slot.key)
+                        .map((slot) => `${slot.index}:${slot.key}:${slot.count}`)
+                )}`
+            );
+            player.notify(
+                `Pet '${pet.name}' comprado por ${
+                    price * delivered
+                } Cash e colocado no inventário!`,
+                'gold'
+            );
+            return;
+        }
+
+        player.notify('Produto inválido da loja.', 'crimson');
     }
 
     /**
@@ -390,6 +542,8 @@ export default class Stores {
      */
 
     private verifyStore(player: Player, storeKey: string): boolean {
+        if (storeKey === 'cashshop') return true;
+
         if (player.storeOpen !== storeKey) {
             log.warning(`[${player.username}] ${t('store:ACTION_STORE_NOT_OPEN')}`);
             return false;

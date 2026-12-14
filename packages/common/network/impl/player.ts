@@ -30,6 +30,7 @@ export interface PlayerData extends EntityData {
     customTag?: string;
     xpBoostUntil?: number;
     isPriority?: boolean;
+    hasInventoryPage2?: boolean;
     guildId?: string;
     guildName?: string;
 }

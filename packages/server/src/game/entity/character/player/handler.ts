@@ -250,6 +250,14 @@ export default class Handler {
         // Reset talking index when passing through any door.
         this.player.talkIndex = 0;
 
+        // Secret Agent cave entrance is temporarily closed while the cave map is unfinished.
+        if ((door.x === 741 && door.y === 694) || (door.x === 136 && door.y === 170)) {
+            this.player.notify(
+                'O Secret Agent fechou esta caverna temporariamente. Aguarde a abertura do mapa.'
+            );
+            return;
+        }
+
         /**
          * Handles entering through a door that requires a level. If no skill is specified
          * then we use the player's combat level, otherwise we use the level of the skill
@@ -526,7 +534,7 @@ export default class Handler {
         this.player.send(
             new ContainerPacket(Opcodes.Container.Add, {
                 type: Modules.ContainerType.Inventory,
-                slot
+                slot: slot.serialize(true)
             })
         );
     }
