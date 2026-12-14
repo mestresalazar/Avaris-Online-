@@ -609,7 +609,8 @@
             </div>
 
             <dialog id="store-buy" class="slice-dialog">
-                <div class="dialog-title">Input Buy Amount</div>
+                <div class="dialog-title">Confirmar compra?</div>
+                <div class="dialog-description"></div>
 
                 <input
                     title="Count"
@@ -622,8 +623,20 @@
                 />
 
                 <div class="dialog-buttons">
-                    <div class="confirm dialog-accept"></div>
-                    <div class="cancel dialog-cancel"></div>
+                    <div
+                        class="confirm dialog-accept"
+                        role="button"
+                        tabindex="0"
+                        title="Confirm purchase"
+                        aria-label="Confirm purchase"
+                    ></div>
+                    <div
+                        class="cancel dialog-cancel"
+                        role="button"
+                        tabindex="0"
+                        title="Cancel purchase"
+                        aria-label="Cancel purchase"
+                    ></div>
                 </div>
             </dialog>
         </div>

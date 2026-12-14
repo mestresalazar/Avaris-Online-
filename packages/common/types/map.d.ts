@@ -28,6 +28,11 @@ export interface RegionData {
     [regionId: number]: RegionTileData[];
 }
 
+export interface MapPacketData {
+    regions: RegionData;
+    doors: Position[];
+}
+
 export interface RegionCache {
     data: RegionData;
     version: number;

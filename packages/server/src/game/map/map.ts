@@ -162,6 +162,18 @@ export default class Map {
     }
 
     /**
+     * Returns the active door entry tiles for the client joystick to recognize.
+     * Doors without a valid destination are omitted when this map is loaded.
+     */
+
+    public getDoorPositions(): Position[] {
+        return Object.keys(this.doors).map((index) => ({
+            x: Number(index) % this.width,
+            y: Math.floor(Number(index) / this.width)
+        }));
+    }
+
+    /**
      * Checks if the specified `x` and `y` coordinates are outside
      * the map bounds.
      * @param x Grid x coordinate we are checking.

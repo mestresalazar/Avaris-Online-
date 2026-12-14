@@ -70,6 +70,7 @@ import type { EquipmentPacketValues } from '@kaetram/common/network/impl/equipme
 import type Resource from '../entity/objects/resource/resource';
 import type { ResourcePacketData } from '@kaetram/common/network/impl/resource';
 import type { NetworkPacketData } from '@kaetram/common/network/impl/network';
+import type { MapPacketData } from '@kaetram/common/types/map';
 
 export default class Connection {
     /**
@@ -270,9 +271,10 @@ export default class Connection {
                 // eslint-disable-next-line unicorn/prefer-code-point
                 .map((char) => char.charCodeAt(0)),
             inflatedString = inflate(new Uint8Array(bufferData), { to: 'string' }),
-            regions = JSON.parse(inflatedString);
+            mapData: MapPacketData = JSON.parse(inflatedString);
 
-        this.map.loadRegions(regions);
+        this.map.loadDoors(mapData.doors);
+        this.map.loadRegions(mapData.regions);
 
         // Used if the client uses low-power mode, forces redrawing of trees.
         this.renderer.forceRendering = true;

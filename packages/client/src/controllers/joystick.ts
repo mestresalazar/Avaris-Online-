@@ -8,6 +8,10 @@ export default class JoystickController {
     private handle: HTMLDivElement = document.querySelector('#joystick-handle')!;
 
     private position!: Position;
+    private direction!: Position;
+    private lastDestination = '';
+    private lastMoveTime = 0;
+    private frame = 0;
     /** Whether or not the joystick is being moving. */
     private moving = false;
 
@@ -63,16 +67,48 @@ export default class JoystickController {
         if (distance < 0.25) {
             this.moving = false;
             this.game.player.joystickMovement = false;
+            this.direction = undefined!;
+            this.lastDestination = '';
+            this.lastMoveTime = 0;
+            if (this.frame) cancelAnimationFrame(this.frame);
+            this.frame = 0;
 
             return;
         }
 
-        let wasMoving = this.moving;
+        let wasMoving = this.moving,
+            { direction } = this,
+            angularDifference = direction
+                ? Math.atan2(
+                      Math.sin(angle - Math.atan2(direction.y, direction.x)),
+                      Math.cos(angle - Math.atan2(direction.y, direction.x))
+                  )
+                : Infinity;
+
+        // Keep the current 8-way direction through small touch variations near a sector edge.
+        if (!direction || Math.abs(angularDifference) > Math.PI / 8 + Math.PI / 32) {
+            let sector = Math.round(angle / (Math.PI / 4));
+            direction = {
+                x: Math.round(Math.cos(sector * (Math.PI / 4))),
+                y: Math.round(Math.sin(sector * (Math.PI / 4)))
+            };
+        }
+
+        let {
+                direction: currentDirection,
+                game: { player }
+            } = this,
+            { x: directionX, y: directionY } = direction,
+            { x: currentX = 0, y: currentY = 0 } = currentDirection || {},
+            directionChanged =
+                !currentDirection || currentX !== directionX || currentY !== directionY;
 
         // Set the position and start moving.
-        this.position = { x: Math.round(ux), y: Math.round(uy) };
+        this.position = { x: directionX, y: directionY };
+        this.direction = { x: directionX, y: directionY };
+        if (directionChanged) this.lastDestination = '';
         this.moving = true;
-        this.game.player.joystickMovement = true;
+        player.joystickMovement = true;
 
         // Only call `move` if we weren't already moving.
         if (!wasMoving) this.move();
@@ -84,17 +120,42 @@ export default class JoystickController {
 
     private move() {
         let { player, map, input } = this.game,
-            // Calculate the player's position on the grid.
-            x = player.x + this.position.x * map.tileSize,
-            y = player.y + this.position.y * map.tileSize,
-            gridX = Math.round(player.x / map.tileSize + this.position.x),
-            gridY = Math.round(player.y / map.tileSize + this.position.y);
+            now = performance.now();
 
-        input.player.disableAction = false;
+        if (this.moving && now - this.lastMoveTime >= 160) {
+            // Project a short continuous path ahead instead of repeatedly issuing
+            // the same adjacent tile while the stick remains in one direction. Stop
+            // the projection on the first active door so the server sees its exact tile.
+            let lookAhead = 3,
+                gridX: number,
+                gridY: number;
 
-        input.move({ x, y, gridX, gridY }, false);
+            for (let step = 1; step <= lookAhead; step++) {
+                let doorX = player.gridX + this.position.x * step,
+                    doorY = player.gridY + this.position.y * step;
 
-        if (this.moving) requestAnimationFrame(this.move.bind(this));
+                if (map.isDoor(doorX, doorY)) {
+                    lookAhead = step;
+                    break;
+                }
+            }
+
+            gridX = player.gridX + this.position.x * lookAhead;
+            gridY = player.gridY + this.position.y * lookAhead;
+
+            let destination = `${gridX}:${gridY}`,
+                x = gridX * map.tileSize,
+                y = gridY * map.tileSize;
+
+            if (this.lastDestination !== destination) {
+                input.player.disableAction = false;
+                input.move({ x, y, gridX, gridY }, false, true);
+                this.lastDestination = destination;
+                this.lastMoveTime = now;
+            }
+        }
+
+        if (this.moving) this.frame = requestAnimationFrame(this.move.bind(this));
     }
 
     /**
@@ -103,6 +164,12 @@ export default class JoystickController {
 
     private onTouchEnd() {
         this.moving = false;
+        this.game.player.joystickMovement = false;
+        this.direction = undefined!;
+        this.lastDestination = '';
+        this.lastMoveTime = 0;
+        if (this.frame) cancelAnimationFrame(this.frame);
+        this.frame = 0;
 
         this.handle.classList.remove('active');
         this.handle.style.transform = '';

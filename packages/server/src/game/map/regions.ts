@@ -16,7 +16,13 @@ import type Entity from '../entity/entity';
 import type Dynamic from './areas/impl/dynamic';
 import type Player from '../entity/character/player/player';
 import type { EntityDisplayInfo } from '@kaetram/common/types/entity';
-import type { RegionCache, RegionData, RegionTileData, Tile } from '@kaetram/common/types/map';
+import type {
+    MapPacketData,
+    RegionCache,
+    RegionData,
+    RegionTileData,
+    Tile
+} from '@kaetram/common/types/map';
 
 /**
  * Class responsible for chunking up the map.
@@ -488,17 +494,12 @@ export default class Regions {
     /**
      * Iterates through the region and its surrounding neighbours. We extract
      * the tile data of each region. The doors in the region are also sent alongside.
-     * Format:
-     * RegionData: {
-     *      regionId: {
-     *          tileData: (number | number)[]
-     *      }
-     * }
+     * Includes cached region tile data and the active door entry tiles.
      * @param player The player we are grabbing information for.
-     * @returns Region data containing regions, doors, and tile information.
+     * @returns Compressed map data containing regions and active door coordinates.
      */
 
-    public getRegionData(player: Player, force?: boolean): RegionData {
+    public getRegionData(player: Player, force?: boolean): MapPacketData {
         let data: RegionData = {},
             region = this.getRegion(player.x, player.y);
 
@@ -525,7 +526,10 @@ export default class Regions {
             if (data[surroundingRegion].length === 0) delete data[surroundingRegion];
         });
 
-        return data;
+        return {
+            regions: data,
+            doors: this.map.getDoorPositions()
+        };
     }
 
     /**

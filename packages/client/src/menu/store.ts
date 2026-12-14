@@ -23,6 +23,7 @@ export default class Store extends Menu {
     private selectedCount = -1; // Amount of currently selected item.
 
     private selectedBuyIndex = -1; // Index of currently selected item to buy.
+    private selectedBuyItem?: SerializedStoreItem;
 
     private storeContainer: HTMLElement = document.querySelector('#store-content')!;
     private cashCount: HTMLElement = document.querySelector('#store-cash-count')!;
@@ -43,6 +44,8 @@ export default class Store extends Menu {
 
     // Buy dialog elements
     public buyDialog: HTMLElement = document.querySelector('#store-buy')!;
+    private buyTitle: HTMLElement = document.querySelector('#store-buy .dialog-title')!;
+    private buyDescription: HTMLElement = document.querySelector('#store-buy .dialog-description')!;
     private buyCount: HTMLInputElement = document.querySelector('#store-buy .dialog-count')!;
     private buyAccept: HTMLElement = document.querySelector('#store-buy .dialog-accept')!;
     private buyCancel: HTMLElement = document.querySelector('#store-buy .dialog-cancel')!;
@@ -64,6 +67,7 @@ export default class Store extends Menu {
 
         this.buyCancel.addEventListener('click', this.hideBuyDialog.bind(this));
         this.buyAccept.addEventListener('click', this.handleBuy.bind(this));
+        this.buyCount.addEventListener('input', () => this.updateBuyDescription());
 
         // Create the slot elements for the inventory container.
         for (let i = 0; i < Modules.Constants.INVENTORY_SIZE_WITH_PAGE_2; i++)
@@ -81,8 +85,13 @@ export default class Store extends Menu {
     public keyDown(key: string): void {
         if (!this.isBuyDialogVisible()) return;
 
-        if (key === 'Enter') this.handleBuy();
-        else if (key === 'Escape') this.hideBuyDialog();
+        if (key === 'Escape') return this.hideBuyDialog();
+
+        let focusedElement = document.activeElement;
+        if (key === 'Enter' || key === ' ') {
+            if (focusedElement === this.buyCancel) return this.hideBuyDialog();
+            if (focusedElement === this.buyAccept || key === 'Enter') this.handleBuy();
+        }
     }
 
     /**
@@ -257,7 +266,18 @@ export default class Store extends Menu {
      */
 
     private handleBuy(): void {
-        this.buy(this.selectedBuyIndex, this.buyCount.valueAsNumber);
+        let count = this.buyCount.valueAsNumber;
+        if (
+            !this.selectedBuyItem ||
+            this.selectedBuyIndex < 0 ||
+            !Number.isSafeInteger(count) ||
+            count < 1
+        ) {
+            this.buyCount.focus();
+            return;
+        }
+
+        this.buy(this.selectedBuyIndex, count);
 
         this.hideBuyDialog();
     }
@@ -268,13 +288,37 @@ export default class Store extends Menu {
      */
 
     public showBuyDialog(): void {
+        this.buyTitle.textContent = 'Confirmar compra?';
         Util.fadeIn(this.buyDialog);
 
         this.storeContainer.classList.add('dimmed');
 
         this.buyCount.value = '1';
+        this.buyCount.max =
+            this.currency !== 'Cash' && this.selectedBuyItem?.count !== -1
+                ? this.selectedBuyItem?.count.toString() || ''
+                : '';
+        this.updateBuyDescription();
 
         if (!isMobile()) this.buyCount.focus();
+    }
+
+    private updateBuyDescription(): void {
+        if (!this.selectedBuyItem) {
+            this.buyDescription.textContent = '';
+            return;
+        }
+
+        let count = this.buyCount.valueAsNumber,
+            quantity = Number.isSafeInteger(count) && count > 0 ? count : 1;
+
+        if (this.currency !== 'Cash' && this.selectedBuyItem.count !== -1)
+            quantity = Math.min(quantity, this.selectedBuyItem.count);
+
+        let symbol = this.currency === 'gold' ? 'g' : this.currency;
+        this.buyDescription.textContent = `${this.selectedBuyItem.name} ×${quantity} — ${
+            this.selectedBuyItem.price * quantity
+        } ${symbol}`;
     }
 
     /**
@@ -285,6 +329,8 @@ export default class Store extends Menu {
         Util.fadeOut(this.buyDialog);
 
         this.storeContainer.classList.remove('dimmed');
+        this.selectedBuyIndex = -1;
+        this.selectedBuyItem = undefined;
     }
 
     /**
@@ -441,40 +487,7 @@ export default class Store extends Menu {
 
         listElement.addEventListener('click', () => {
             this.selectedBuyIndex = index;
-
-            if (this.key === 'cashshop' || this.currency === 'Cash') {
-                switch (index) {
-                    case 0: {
-                        this.game.socket.send(Packets.Chat, ['/buy mysterybox']);
-                        return;
-                    }
-                    case 1: {
-                        this.game.socket.send(Packets.Chat, ['/buy namechange']);
-                        return;
-                    }
-                    case 2: {
-                        this.game.socket.send(Packets.Chat, ['/buy tag']);
-                        return;
-                    }
-                    case 3: {
-                        this.game.socket.send(Packets.Chat, ['/buy xpboost 1']);
-                        return;
-                    }
-                    case 4: {
-                        this.game.socket.send(Packets.Chat, ['/buy priority']);
-                        return;
-                    }
-                    case 5: {
-                        this.selectCallback?.(Opcodes.Store.Buy, this.key, index, 1);
-                        return;
-                    }
-                }
-
-                if (index >= 5 && index <= 24) {
-                    this.selectCallback?.(Opcodes.Store.Buy, this.key, index, 1);
-                    return;
-                }
-            }
+            this.selectedBuyItem = item;
 
             this.showBuyDialog();
         });

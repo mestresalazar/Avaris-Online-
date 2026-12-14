@@ -23,6 +23,12 @@ dialog {
     text-align: center;
 }
 
+.dialog-description {
+    margin: 0.35em 0;
+    font-size: 0.7em;
+    text-align: center;
+}
+
 .dialog-buttons {
     display: flex;
     flex-direction: row;

@@ -433,8 +433,15 @@ export default class InputController {
      * @param position The grid coordinates of the position we're requesting.
      */
 
-    public move(position: Coordinate, useSearch = !this.keyMovement): void {
+    public move(position: Coordinate, useSearch = !this.keyMovement, preserveTarget = false): void {
         if (this.player.stunned || this.player.teleporting) return;
+
+        if (preserveTarget) {
+            if (this.player.disableAction || this.game.zoning.direction) return;
+            if (this.game.map.isOutOfBounds(position.gridX, position.gridY)) return;
+            this.player.go(position.gridX, position.gridY);
+            return;
+        }
 
         // Default the target to the passive one.
         this.setPassiveTarget();

@@ -2,7 +2,7 @@ import Grids from './grids';
 
 import log from '../lib/log';
 import mapData from '../../data/maps/map.json';
-import Utils, { isInt } from '../utils/util';
+import Utils from '../utils/util';
 
 import { Modules } from '@kaetram/common/network';
 
@@ -42,6 +42,7 @@ export default class Map {
     private high: number[] = mapData.high;
     private cachedHighTiles: { [index: number]: 0 } = {};
     private objects: number[] = [];
+    private doorIndices = new Set<number>();
     private lights: number[] = [];
 
     public tilesets: TilesetInfo[] = [];
@@ -127,6 +128,16 @@ export default class Map {
 
         // Bind the tile layer textures after we finish parsing the map.
         if (this.game.useWebGl) this.game.renderer.bindTileLayers();
+    }
+
+    public loadDoors(doors: Position[] = []): void {
+        this.doorIndices.clear();
+
+        for (let door of doors) this.doorIndices.add(this.coordToIndex(door.x, door.y));
+    }
+
+    public isDoor(x: number, y: number): boolean {
+        return !this.isOutOfBounds(x, y) && this.doorIndices.has(this.coordToIndex(x, y));
     }
 
     /**
