@@ -81,7 +81,7 @@ jobs:
               with:
                   working-directory: ./packages/e2e
                   install-command: yarn install
-                  command: yarn test:record
+                  command: yarn test:run
               env:
                   CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
