@@ -32,7 +32,9 @@ export default class UWS extends WebSocketBase {
                     origin === 'https://avaris-online-game-7e8f91.netlify.app' ||
                     origin === 'https://avarisonline.com' ||
                     origin === 'http://localhost:9000' ||
-                    origin === 'http://127.0.0.1:9000'
+                    origin === 'http://127.0.0.1:9000' ||
+                    origin === 'http://localhost:4321' ||
+                    origin === 'http://127.0.0.1:4321'
                         ? origin
                         : undefined;
 
@@ -92,7 +94,9 @@ export default class UWS extends WebSocketBase {
                 origin === 'https://avaris-online-game-7e8f91.netlify.app' ||
                 origin === 'https://avarisonline.com' ||
                 origin === 'http://localhost:9000' ||
-                origin === 'http://127.0.0.1:9000',
+                origin === 'http://127.0.0.1:9000' ||
+                origin === 'http://localhost:4321' ||
+                origin === 'http://127.0.0.1:4321',
             remoteAddress =
                 String(headers['cf-connecting-ip'] || '').trim() ||
                 String(headers['x-forwarded-for'] || '')

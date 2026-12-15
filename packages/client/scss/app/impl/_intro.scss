@@ -38,12 +38,116 @@
     pointer-events: none;
 
     background:
-        linear-gradient(rgb(0 0 0 / 24%), rgb(0 0 0 / 42%)),
-        radial-gradient(circle at center, transparent 35%, rgb(0 0 0 / 58%) 100%);
+        linear-gradient(rgb(0 0 0 / 12%), rgb(0 0 0 / 24%)),
+        radial-gradient(circle at center, transparent 45%, rgb(0 0 0 / 38%) 100%);
 }
 
-#parchment {
+#parchment.slice-menu-fancy {
     z-index: 2;
+    isolation: isolate;
+
+    background: rgb(18 34 43 / 38%);
+    border: 2px solid rgb(174 214 215 / 92%);
+    border-radius: 0.35em;
+    border-image: none;
+    box-shadow:
+        0 0 0 0.3em rgb(9 14 17 / 78%),
+        0 0 0 0.38em rgb(142 190 194 / 48%),
+        inset 0 0 1.2em rgb(116 190 194 / 12%);
+}
+
+#parchment.slice-menu-fancy::before,
+#parchment.slice-menu-fancy::after {
+    position: absolute;
+    z-index: 3;
+    top: 0.55em;
+
+    width: 4.5em;
+    height: 1px;
+
+    content: '';
+    background: linear-gradient(90deg, transparent, rgb(182 220 220 / 75%), transparent);
+}
+
+#parchment.slice-menu-fancy::before {
+    left: 2.25em;
+}
+
+#parchment.slice-menu-fancy::after {
+    right: 2.25em;
+}
+
+#load-character {
+    width: 25em;
+    height: 12.25em;
+    padding: 0.15em 1em;
+
+    overflow: visible;
+    background: transparent;
+    border-radius: 0;
+    backdrop-filter: none;
+}
+
+#load-character h1 {
+    margin: 0.1em 0 0.05em;
+    font-size: 1.55em;
+    letter-spacing: 0.02em;
+    text-shadow:
+        0 2px 0 rgb(7 15 18 / 85%),
+        0 0 0.35em rgb(156 224 224 / 25%);
+}
+
+#load-character h1::after {
+    display: block;
+    width: 72%;
+    height: 1px;
+    margin: 0.28em auto 0.12em;
+
+    content: '';
+    background: linear-gradient(90deg, transparent, rgb(193 214 220 / 70%), transparent);
+}
+
+#load-character form {
+    gap: 0.25em;
+}
+
+#load-character .button-row {
+    min-height: 2.25em;
+    align-items: center;
+}
+
+#load-character form > .button-row:last-child {
+    position: relative;
+    z-index: 30;
+    flex: 0 0 auto;
+    width: 100%;
+    pointer-events: auto;
+}
+
+#load-character .slice-input {
+    min-height: 2.25em;
+    color: #fff;
+    background-color: rgb(8 18 24 / 72%);
+    border: 1px solid rgb(168 212 214 / 85%);
+    border-radius: 0.16em;
+    box-shadow:
+        inset 0 0 0 1px rgb(3 8 11 / 72%),
+        0 0 0.25em rgb(88 173 178 / 12%);
+    border-image: none;
+}
+
+#load-character .slice-input:focus,
+#load-character .slice-input:active {
+    border-color: rgb(206 239 238 / 92%);
+    box-shadow:
+        inset 0 0 0 1px rgb(3 8 11 / 72%),
+        0 0 0.42em rgb(88 173 178 / 24%);
+}
+
+#load-character .slice-button {
+    width: 9em;
+    min-height: 2.5em;
+    filter: saturate(1.08) brightness(1.04);
 }
 
 #lang-select {
@@ -99,8 +203,12 @@ body.intro {
     .validation-summary {
         flex-direction: row;
         justify-content: center;
-        height: 2em;
+        height: 0.75em;
         font-size: 1em;
+    }
+
+    .validation-summary:empty {
+        display: none;
     }
 
     .validation-error {
@@ -136,5 +244,75 @@ body.intro {
         footer {
             // bottom: 3.5em;
         }
+
+        #parchment {
+            position: absolute;
+            inset: auto;
+            left: 50%;
+            top: 50%;
+            margin: 0;
+            transform: translate(-50%, -50%);
+            width: calc(100vw - 2em);
+            max-width: 18em;
+            height: 24em;
+        }
+
+        #load-character {
+            position: absolute;
+            inset: auto;
+            left: 50%;
+            top: 50%;
+            margin: 0;
+            transform: translate(-50%, -50%);
+            width: calc(100vw - 4em);
+            max-width: 16em;
+            height: 17em;
+            padding: 0.25em 0.5em;
+            overflow: visible;
+        }
+
+        #load-character h1 {
+            margin: 0.1em 0;
+            font-size: 1.25em;
+        }
+
+        #load-character form {
+            gap: 0.2em;
+        }
+
+        #load-character .button-row {
+            flex-flow: column;
+            gap: 0.35em;
+            position: relative;
+            z-index: 20;
+            pointer-events: auto;
+        }
+
+        #load-character label.check {
+            position: relative;
+            z-index: 21;
+            pointer-events: auto;
+        }
+
+        #load-character .slice-button {
+            width: 8.5em;
+            min-height: 2.25em;
+        }
+    }
+}
+
+@media (max-height: 700px) {
+    body.intro #parchment {
+        height: min(14.5em, calc(100vh - 2em));
+    }
+
+    body.intro #load-character {
+        height: min(12.25em, calc(100vh - 5em));
+        max-height: calc(100vh - 5em);
+        overflow: visible;
+    }
+
+    body.intro #load-character form {
+        min-height: 11.5em;
     }
 }
