@@ -11,13 +11,13 @@ export default class JoystickController {
     private direction!: Position;
     private dragging = false;
     private lastDestination = '';
-    private frame = 0;
     private pointerId: number | undefined;
     private pointerDragging = false;
     /** Whether or not the joystick is being moving. */
     private moving = false;
 
     public constructor(public game: Game) {
+        this.game.player.onJoystickStep(() => this.chainMove());
         if (!('PointerEvent' in window)) {
             this.container.addEventListener('touchstart', (event) => {
                 event.preventDefault();
@@ -138,8 +138,7 @@ export default class JoystickController {
             this.game.player.joystickMovement = false;
             this.direction = undefined!;
             this.lastDestination = '';
-            if (this.frame) cancelAnimationFrame(this.frame);
-            this.frame = 0;
+            this.game.player.stop(true);
 
             return;
         }
@@ -179,14 +178,14 @@ export default class JoystickController {
         player.joystickMovement = true;
 
         // Only call `move` if we weren't already moving.
-        if (!wasMoving) this.move();
+        if (!wasMoving || directionChanged) this.chainMove();
     }
 
     /**
      * Handles the movement of the player using the joystick's position.
      */
 
-    private move() {
+    private chainMove() {
         let { player, map, input } = this.game;
 
         if (this.moving) {
@@ -203,8 +202,6 @@ export default class JoystickController {
                 this.lastDestination = destination;
             }
         }
-
-        if (this.moving) this.frame = requestAnimationFrame(this.move.bind(this));
     }
 
     /**
@@ -216,8 +213,7 @@ export default class JoystickController {
         this.game.player.joystickMovement = false;
         this.direction = undefined!;
         this.lastDestination = '';
-        if (this.frame) cancelAnimationFrame(this.frame);
-        this.frame = 0;
+        this.game.player.stop(true);
 
         this.handle.classList.remove('active');
         this.handle.style.transform = '';
