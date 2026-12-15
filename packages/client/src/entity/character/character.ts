@@ -177,7 +177,6 @@ export default class Character extends Entity {
     private secondStepCallback?: () => void;
     private stopPathingCallback?: StopPathingCallback;
     private moveCallback?: () => void;
-    private joystickStepCallback?: () => void;
 
     private fallbackCallback?: FallbackCallback;
     private hitPointsCallback?: HitPointsCallback;
@@ -654,7 +653,6 @@ export default class Character extends Entity {
 
         // Set the new position onto the grid.
         this.updateGridPosition();
-        this.joystickStepCallback?.();
 
         // Pathing has been interrupted, stop.
         if (this.interrupted) stop = true;
@@ -1003,13 +1001,6 @@ export default class Character extends Entity {
         this.moveCallback = callback;
     }
 
-    /**
-     * Registers movement chaining used by continuous joystick input.
-     */
-
-    public onJoystickStep(callback: () => void): void {
-        this.joystickStepCallback = callback;
-    }
 
     /**
      * Callback for when hitpoints undergo a change.

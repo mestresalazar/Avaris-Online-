@@ -1,6 +1,5 @@
 export default class Transition {
     private startValue = 0;
-    private lastValue = 0;
     public endValue = 0;
     private duration = 0;
     public inProgress = false;
@@ -29,7 +28,6 @@ export default class Transition {
     ): void {
         this.startTime = currentTime;
         this.startValue = startValue;
-        this.lastValue = startValue;
         this.endValue = endValue;
         this.duration = duration;
         this.updateCallback = updateCallback;
@@ -60,22 +58,7 @@ export default class Transition {
             projected = Math.round(this.startValue + (diff / this.duration) * elapsed),
             interval = projected;
 
-        // Prevent a delayed animation frame or frame stall from jumping 2+ pixels.
-        // Each transition update may move one pixel toward the destination on each axis.
-        if (diff > 0) interval = Math.min(projected, this.lastValue + 1);
-        else if (diff < 0) interval = Math.max(projected, this.lastValue - 1);
-
-        if (diff > 0) {
-            interval = Math.max(interval, this.lastValue);
-            interval = Math.min(interval, this.endValue);
-        } else if (diff < 0) {
-            interval = Math.min(interval, this.lastValue);
-            interval = Math.max(interval, this.endValue);
-        }
-
-        this.lastValue = interval;
-
-        if (interval === this.endValue) {
+        if (elapsed === this.duration || interval === this.endValue) {
             this.inProgress = false;
 
             this.stopCallback?.();
