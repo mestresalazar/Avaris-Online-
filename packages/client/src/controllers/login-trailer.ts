@@ -1,19 +1,44 @@
 import mapData from '../../data/maps/map.json';
+import spriteData from '../../data/sprites.json';
 
-interface VillagePreview {
+interface TrailerScene {
+    name: string;
     width: number;
     height: number;
     tileSize: number;
     originX: number;
     originY: number;
-    data: number[];
+    data: Array<number | number[]>;
     entities: Array<{ x: number; y: number; name: string }>;
+}
+
+interface TrailerPreview {
+    scenes: TrailerScene[];
 }
 
 interface TrailerTileset {
     firstGid: number;
     lastGid: number;
     image: HTMLImageElement;
+}
+
+interface TrailerSpriteData {
+    id: string;
+    width?: number;
+    height?: number;
+    offsetX?: number;
+    offsetY?: number;
+    animations?: {
+        [name: string]: {
+            length: number;
+            row: number;
+        };
+    };
+}
+
+interface TrailerSprite {
+    image: HTMLImageElement;
+    data: TrailerSpriteData;
 }
 
 export default class LoginTrailer {
@@ -23,9 +48,10 @@ export default class LoginTrailer {
     private running = false;
     private loaded = false;
     private lastDrawTime = 0;
-    private preview?: VillagePreview;
+    private preview?: TrailerPreview;
     private tilesets: TrailerTileset[] = [];
-    private sprites = new Map<string, HTMLImageElement>();
+    private sprites = new Map<string, TrailerSprite>();
+    private shadow?: HTMLImageElement;
     private observer: MutationObserver;
 
     public constructor() {
@@ -41,10 +67,11 @@ export default class LoginTrailer {
 
     private async load(): Promise<void> {
         try {
-            const response = await fetch('/data/login-village.json', { cache: 'force-cache' });
+            const response = await fetch('/data/login-village.json', { cache: 'no-store' });
             if (!response.ok) throw new Error('Village preview unavailable');
 
-            this.preview = (await response.json()) as VillagePreview;
+            const previewText = await response.text();
+            this.preview = JSON.parse(previewText) as TrailerPreview;
 
             const tilesetPaths = [
                 '/img/tilesets/tilesheet-1.png',
@@ -73,7 +100,8 @@ export default class LoginTrailer {
             await this.loadEntities();
             this.loaded = true;
             this.draw(performance.now());
-        } catch {
+        } catch (error) {
+            console.error('Login trailer unavailable:', error);
             this.canvas.classList.add('fallback');
         }
     }
@@ -90,26 +118,23 @@ export default class LoginTrailer {
     private async loadEntities(): Promise<void> {
         if (!this.preview) return;
 
-        const knownNpcNames = new Set([
-            'king',
-            'royalguard2',
-            'royalguard3',
-            'redstoremannpc',
-            'coder',
-            'vendingmachine',
-            'guildnpc',
-            'guard2',
-            'picklenpc'
-        ]);
+        try {
+            this.shadow = await this.loadImage('/img/sprites/shadow.png');
+        } catch {}
+
         const names = new Set(
-            this.preview.entities
-                .map((entity) => entity.name)
-                .filter((name) => knownNpcNames.has(name))
+            this.preview.scenes.flatMap((scene) => scene.entities.map((entity) => entity.name))
         );
         await Promise.all(
             [...names].map(async (name) => {
+                const data = (spriteData as TrailerSpriteData[]).find(
+                    (candidate) => candidate.id.endsWith(`/${name}`)
+                );
+                if (!data) return;
+
                 try {
-                    this.sprites.set(name, await this.loadImage(`/img/sprites/npcs/${name}.png`));
+                    const image = await this.loadImage(`/img/sprites/${data.id}.png`);
+                    this.sprites.set(name, { image, data });
                 } catch {}
             })
         );
@@ -146,7 +171,7 @@ export default class LoginTrailer {
     }
 
     private draw(time: number): void {
-        if (!this.preview || !this.loaded) return;
+        if (!this.preview?.scenes.length || !this.loaded) return;
 
         const width = this.canvas.clientWidth;
         const height = this.canvas.clientHeight;
@@ -154,58 +179,34 @@ export default class LoginTrailer {
 
         this.context.clearRect(0, 0, width, height);
 
-        const tileSize = this.preview.tileSize;
-        const scale = Math.max(width / (46 * tileSize), height / (24 * tileSize));
-        const sceneWidth = this.preview.width * tileSize * scale;
-        const sceneHeight = this.preview.height * tileSize * scale;
-        const panX = (Math.sin(time * 0.000045) + 1) * 0.5;
-        const panY = (Math.cos(time * 0.000032) + 1) * 0.5;
-        const cameraX = Math.max(0, Math.min(sceneWidth - width, sceneWidth * 0.42 - panX * 220));
-        const cameraY = Math.max(0, Math.min(sceneHeight - height, sceneHeight * 0.48 - panY * 140));
+        const cycleDuration = 18_000;
+        const cyclePosition = (time % cycleDuration) / cycleDuration;
+        const sceneIndex =
+            Math.floor(time / cycleDuration) % this.preview.scenes.length;
+        const nextSceneIndex = (sceneIndex + 1) % this.preview.scenes.length;
+        const transitionProgress =
+            cyclePosition < 0.82
+                ? 0
+                : Math.min(1, (cyclePosition - 0.82) / 0.18);
+        const easedTransition =
+            transitionProgress * transitionProgress * (3 - 2 * transitionProgress);
 
-        this.context.save();
-        this.context.scale(scale, scale);
-        this.context.translate(-cameraX / scale, -cameraY / scale);
-
-        for (let y = 0; y < this.preview.height; y++) {
-            for (let x = 0; x < this.preview.width; x++) {
-                let tileId = this.preview.data[x + y * this.preview.width];
-                if (!tileId) continue;
-
-                const animation = mapData.animations[tileId as keyof typeof mapData.animations];
-                if (animation?.length) {
-                    const frameIndex = Math.floor(time / 300) % animation.length;
-                    tileId = animation[frameIndex].tileId;
-                }
-
-                this.drawTile(tileId, x * tileSize, y * tileSize, tileSize);
-            }
-        }
-
-        for (const entity of this.preview.entities) {
-            const sprite = this.sprites.get(entity.name);
-            if (!sprite) continue;
-
-            const frameIndex = Math.floor(time / 480 + entity.x) % Math.max(1, Math.floor(sprite.width / 32));
-            const sourceWidth = Math.min(32, sprite.width);
-            const sourceHeight = Math.min(32, sprite.height);
-            const offsetX = Math.sin(time * 0.0004 + entity.x) * 2;
-            const offsetY = Math.sin(time * 0.00025 + entity.y) * 1;
-
-            this.context.drawImage(
-                sprite,
-                frameIndex * sourceWidth,
-                0,
-                sourceWidth,
-                sourceHeight,
-                entity.x * tileSize - 8 + offsetX,
-                entity.y * tileSize - 16 + offsetY,
-                sourceWidth,
-                sourceHeight
+        this.drawScene(
+            this.preview.scenes[sceneIndex],
+            time,
+            width,
+            height,
+            1 - easedTransition
+        );
+        if (easedTransition > 0) {
+            this.drawScene(
+                this.preview.scenes[nextSceneIndex],
+                time,
+                width,
+                height,
+                easedTransition
             );
         }
-
-        this.context.restore();
 
         const glow = this.context.createLinearGradient(0, 0, width, height);
         glow.addColorStop(0, 'rgb(255 180 70 / 0)');
@@ -213,6 +214,179 @@ export default class LoginTrailer {
         glow.addColorStop(1, 'rgb(255 180 70 / 0)');
         this.context.fillStyle = glow;
         this.context.fillRect(0, 0, width, height);
+    }
+
+    private drawScene(
+        scene: TrailerScene,
+        time: number,
+        width: number,
+        height: number,
+        alpha: number
+    ): void {
+        const tileSize = scene.tileSize;
+        const scale = Math.max(width / (46 * tileSize), height / (24 * tileSize));
+        const sceneWidth = scene.width * tileSize * scale;
+        const sceneHeight = scene.height * tileSize * scale;
+        const panX = (Math.sin(time * 0.000045) + 1) * 0.5;
+        const panY = (Math.cos(time * 0.000032) + 1) * 0.5;
+        const cameraX = Math.max(0, Math.min(sceneWidth - width, sceneWidth * 0.42 - panX * 220));
+        const cameraY = Math.max(0, Math.min(sceneHeight - height, sceneHeight * 0.48 - panY * 140));
+
+        this.context.save();
+        this.context.globalAlpha = alpha;
+        this.context.scale(scale, scale);
+        this.context.translate(-cameraX / scale, -cameraY / scale);
+
+        this.drawMapTiles(scene, time, tileSize, false);
+        this.drawEntities(scene, time, tileSize);
+        this.drawMapTiles(scene, time, tileSize, true);
+
+        this.context.restore();
+    }
+
+    private drawMapTiles(
+        scene: TrailerScene,
+        time: number,
+        tileSize: number,
+        highLayer: boolean
+    ): void {
+        for (let y = 0; y < scene.height; y++) {
+            for (let x = 0; x < scene.width; x++) {
+                const rawTile = scene.data[x + y * scene.width];
+                const entries = Array.isArray(rawTile) ? rawTile : [rawTile];
+
+                for (const entry of entries) {
+                    this.drawMapEntry(entry, x, y, time, tileSize, highLayer);
+                }
+            }
+        }
+    }
+
+    private drawMapEntry(
+        entry: number,
+        x: number,
+        y: number,
+        time: number,
+        tileSize: number,
+        highLayer: boolean
+    ): void {
+        if (!entry) return;
+
+        const horizontal = !!(entry & 0x80_00_00_00);
+        const vertical = !!(entry & 0x40_00_00_00);
+        const diagonal = !!(entry & 0x20_00_00_00);
+        let tileId = entry & ~(0x80_00_00_00 | 0x40_00_00_00 | 0x20_00_00_00);
+
+        const isHighTile = mapData.high.includes(tileId);
+        if (isHighTile !== highLayer) return;
+
+        const animation = mapData.animations[tileId as keyof typeof mapData.animations];
+        if (animation?.length) {
+            const frameIndex = Math.floor(time / 300) % animation.length;
+            tileId = animation[frameIndex].tileId;
+        }
+
+        const tileset = this.tilesets.find(
+            (candidate) => tileId >= candidate.firstGid && tileId <= candidate.lastGid
+        );
+        if (!tileset) return;
+
+        const relative = tileId - tileset.firstGid;
+        const columns = tileset.image.width / tileSize;
+        const sourceX = (relative % columns) * tileSize;
+        const sourceY = Math.floor(relative / columns) * tileSize;
+        const destinationX = x * tileSize;
+        const destinationY = y * tileSize;
+        const transformed = horizontal || vertical || diagonal;
+
+        if (!transformed) {
+            this.context.drawImage(
+                tileset.image,
+                sourceX,
+                sourceY,
+                tileSize,
+                tileSize,
+                destinationX,
+                destinationY,
+                tileSize,
+                tileSize
+            );
+            return;
+        }
+
+        this.context.save();
+        this.context.translate(destinationX + tileSize / 2, destinationY + tileSize / 2);
+        if (diagonal) this.context.rotate(Math.PI / 2);
+        if (horizontal) this.context.scale(-1, 1);
+        if (vertical) this.context.scale(1, -1);
+        this.context.drawImage(
+            tileset.image,
+            sourceX,
+            sourceY,
+            tileSize,
+            tileSize,
+            -tileSize / 2,
+            -tileSize / 2,
+            tileSize,
+            tileSize
+        );
+        this.context.restore();
+    }
+
+    private drawEntities(scene: TrailerScene, time: number, tileSize: number): void {
+        const entities = [...scene.entities].sort((a, b) => a.y - b.y);
+
+        for (const entity of entities) {
+            const sprite = this.sprites.get(entity.name);
+            if (!sprite) continue;
+
+            const data = sprite.data;
+            const width = data.width || 32;
+            const height = data.height || 32;
+            const offsetX = data.offsetX || 0;
+            const offsetY = data.offsetY || 0;
+            const destinationX = entity.x * tileSize;
+            const destinationY = entity.y * tileSize;
+            const isTree = data.id.startsWith('trees/');
+
+            if (this.shadow && !isTree) {
+                this.context.drawImage(
+                    this.shadow,
+                    0,
+                    0,
+                    this.shadow.width,
+                    this.shadow.height,
+                    destinationX - 8,
+                    destinationY - 2,
+                    this.shadow.width,
+                    this.shadow.height
+                );
+            }
+
+            let sourceX = 0;
+            let sourceY = 0;
+            const animation = data.animations?.walk_down || data.animations?.idle_down;
+            if (animation?.length) {
+                const frameIndex =
+                    data.animations?.walk_down
+                        ? Math.floor(time / 180 + entity.x) % animation.length
+                        : 0;
+                sourceX = frameIndex * width;
+                sourceY = animation.row * height;
+            }
+
+            this.context.drawImage(
+                sprite.image,
+                sourceX,
+                sourceY,
+                width,
+                height,
+                destinationX + offsetX,
+                destinationY + offsetY,
+                width,
+                height
+            );
+        }
     }
 
     private drawTile(tileId: number, x: number, y: number, tileSize: number): void {
