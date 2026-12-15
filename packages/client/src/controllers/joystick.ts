@@ -11,7 +11,6 @@ export default class JoystickController {
     private direction!: Position;
     private dragging = false;
     private lastDestination = '';
-    private lastMoveTime = 0;
     private frame = 0;
     private pointerId: number | undefined;
     private pointerDragging = false;
@@ -137,7 +136,6 @@ export default class JoystickController {
             this.game.player.joystickMovement = false;
             this.direction = undefined!;
             this.lastDestination = '';
-            this.lastMoveTime = 0;
             if (this.frame) cancelAnimationFrame(this.frame);
             this.frame = 0;
 
@@ -187,10 +185,9 @@ export default class JoystickController {
      */
 
     private move() {
-        let { player, map, input } = this.game,
-            now = performance.now();
+        let { player, map, input } = this.game;
 
-        if (this.moving && now - this.lastMoveTime >= 160) {
+        if (this.moving) {
             let gridX = player.gridX + this.position.x,
                 gridY = player.gridY + this.position.y;
 
@@ -202,7 +199,6 @@ export default class JoystickController {
                 input.player.disableAction = false;
                 input.move({ x, y, gridX, gridY }, false, true);
                 this.lastDestination = destination;
-                this.lastMoveTime = now;
             }
         }
 
@@ -218,7 +214,6 @@ export default class JoystickController {
         this.game.player.joystickMovement = false;
         this.direction = undefined!;
         this.lastDestination = '';
-        this.lastMoveTime = 0;
         if (this.frame) cancelAnimationFrame(this.frame);
         this.frame = 0;
 
