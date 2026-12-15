@@ -1320,6 +1320,7 @@ export default class Commands {
                 if (movementSpeed < 75) movementSpeed = 75;
 
                 this.player.overrideMovementSpeed = movementSpeed;
+                this.player.getMovementSpeed();
 
                 break;
             }
