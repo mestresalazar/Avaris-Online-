@@ -18,8 +18,23 @@ export default class JoystickController {
     private moving = false;
 
     public constructor(public game: Game) {
+        if (!('PointerEvent' in window)) {
+            this.container.addEventListener('touchstart', (event) => {
+                event.preventDefault();
+                this.handle.classList.add('active');
+                this.onTouch(event);
+            });
+            window.addEventListener('touchmove', (event) => {
+                event.preventDefault();
+                this.onTouch(event);
+            });
+            window.addEventListener('touchend', () => this.onTouchEnd());
+            window.addEventListener('touchcancel', () => this.onTouchEnd());
+        }
+
         this.container.addEventListener('mousedown', (event) => {
             if (event.button !== 0) return;
+            event.preventDefault();
             this.dragging = true;
             this.handle.classList.add('active');
             this.onPoint(event.clientX, event.clientY);
@@ -36,24 +51,10 @@ export default class JoystickController {
             this.onTouchEnd();
         });
 
-        this.container.addEventListener('touchstart', (event) => {
-            if (this.pointerDragging) return;
-            this.handle.classList.add('active');
-            this.onTouch(event);
-        });
-        window.addEventListener('touchmove', (event) => {
-            if (!this.pointerDragging) this.onTouch(event);
-        });
-        window.addEventListener('touchend', () => {
-            if (!this.pointerDragging) this.onTouchEnd();
-        });
-        window.addEventListener('touchcancel', () => {
-            if (!this.pointerDragging) this.onTouchEnd();
-        });
-
         this.container.addEventListener('pointerdown', (event) => {
             if (event.pointerType === 'mouse') return;
 
+            event.preventDefault();
             this.pointerDragging = true;
             this.pointerId = event.pointerId;
             try {
@@ -66,6 +67,7 @@ export default class JoystickController {
         window.addEventListener('pointermove', (event) => {
             if (!this.pointerDragging || event.pointerId !== this.pointerId) return;
             if (event.pointerType === 'mouse') return;
+            event.preventDefault();
             this.onPointer(event);
         });
 
