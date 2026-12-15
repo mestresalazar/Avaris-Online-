@@ -107,7 +107,7 @@ export default class Updater {
 
             entity.movement.start(
                 this.game.time,
-                isHorizontal ? entity.x + (isLeft ? -1 : 1) : entity.y + (isUp ? -1 : 1),
+                isHorizontal ? entity.x : entity.y,
                 isHorizontal
                     ? entity.x + (isLeft ? -this.tileSize : this.tileSize)
                     : entity.y + (isUp ? -this.tileSize : this.tileSize),
