@@ -62,11 +62,19 @@ jobs:
                       ${{ runner.os }}-yarn-install-state-${{ matrix.node-version }}-${{ hashFiles('**/yarn.lock') }}
                       ${{ runner.os }}-yarn-install-state-${{ matrix.node-version }}
 
+            - name: Cache Cypress binary
+              uses: actions/cache@v3
+              with:
+                  path: ~/.cache/Cypress
+                  key: ${{ runner.os }}-cypress-13.1.0-${{ hashFiles('**/yarn.lock') }}
+                  restore-keys: |
+                      ${{ runner.os }}-cypress-13.1.0-
+
             - name: Run Cypress
               uses: cypress-io/github-action@v5
               with:
                   working-directory: ./packages/e2e
-                  install-command: yarn install
+                  install-command: yarn install && npx cypress install
                   command: yarn test:record
               env:
                   CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}

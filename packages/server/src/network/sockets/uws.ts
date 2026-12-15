@@ -30,6 +30,7 @@ export default class UWS extends WebSocketBase {
                 allowedOrigin =
                     origin === 'https://incandescent-cat-283d87.netlify.app' ||
                     origin === 'https://avaris-online-game-7e8f91.netlify.app' ||
+                    origin === 'https://avarisonline.com' ||
                     origin === 'http://localhost:9000' ||
                     origin === 'http://127.0.0.1:9000'
                         ? origin
@@ -89,6 +90,7 @@ export default class UWS extends WebSocketBase {
                 origin === '' ||
                 origin === 'https://incandescent-cat-283d87.netlify.app' ||
                 origin === 'https://avaris-online-game-7e8f91.netlify.app' ||
+                origin === 'https://avarisonline.com' ||
                 origin === 'http://localhost:9000' ||
                 origin === 'http://127.0.0.1:9000',
             remoteAddress =
@@ -96,25 +98,22 @@ export default class UWS extends WebSocketBase {
                 String(headers['x-forwarded-for'] || '')
                     .split(',')[0]
                     .trim() ||
-                request.remoteAddress,
-            socket = allowed
-                ? request.accept(request.requestedProtocols[0] || '', request.origin)
-                : undefined,
-            instance = Utils.createInstance(Modules.EntityType.Player),
-            adapter = socket
-                ? ({
-                      remoteAddress,
-                      send: (message: string) => socket.sendUTF(message),
-                      end: (code = 1000, reason = '') => socket.drop(code, reason),
-                      getRemoteAddressAsText: () => remoteAddress
-                  } as unknown as HeaderWebSocket)
-                : undefined,
-            connection = socket && adapter ? new Connection(instance, adapter) : undefined;
+                request.remoteAddress;
 
-        if (!socket || !connection) {
+        if (!allowed) {
             request.reject(403, 'Origin not allowed');
             return;
         }
+
+        let socket = request.accept(request.requestedProtocols[0] || '', request.origin),
+            instance = Utils.createInstance(Modules.EntityType.Player),
+            adapter = {
+                remoteAddress,
+                send: (message: string) => socket.sendUTF(message),
+                end: (code = 1000, reason = '') => socket.drop(code, reason),
+                getRemoteAddressAsText: () => remoteAddress
+            } as unknown as HeaderWebSocket,
+            connection = new Connection(instance, adapter);
 
         this.connections.set(socket, connection);
         this.addCallback?.(connection);
