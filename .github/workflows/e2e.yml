@@ -74,7 +74,7 @@ jobs:
               uses: cypress-io/github-action@v5
               with:
                   working-directory: ./packages/e2e
-                  install-command: yarn install && npx cypress install
+                  install-command: bash -lc 'yarn install && npx cypress install'
                   command: yarn test:record
               env:
                   CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
