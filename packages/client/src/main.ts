@@ -1,5 +1,6 @@
 import App from './app';
 import Game from './game';
+import LoginTrailer from './controllers/login-trailer';
 
 import './lib/i18n';
 import './lib/sentry';
@@ -10,6 +11,7 @@ import './lib/sentry';
  */
 
 window.addEventListener('load', () => {
+    new LoginTrailer();
     new Game(new App());
 });
 
